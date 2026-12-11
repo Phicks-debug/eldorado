@@ -1,0 +1,2274 @@
+{
+ "expansion": "The Quest for El Dorado: Heroes & Hexes (Helden & Daemonen), first expansion",
+ "how_made": "No digital data source was found. Every hex was transcribed by eye from photos of the printed tiles, two passes per tile side. See each tile's pass_1, pass_2 and disagreements.",
+ "convention": {
+  "hex_orientation": "pointy-top (each small hex has a corner pointing up)",
+  "rows": "horizontal rows of 4, 5, 6, 7, 6, 5, 4 hexes from top to bottom",
+  "axial": "q grows to the right (east) along a row; r is the row index, -3 for the top row and +3 for the bottom row",
+  "neighbours": "(q+1,r) east, (q-1,r) west, (q,r+1) south-east, (q-1,r+1) south-west, (q,r-1) north-west, (q+1,r-1) north-east",
+  "pixel": "x = size*sqrt(3)*(q + r/2), y = size*1.5*r, y grows downward",
+  "corners": "top-left (0,-3), top-right (3,-3), right (3,0), bottom-right (0,3), bottom-left (-3,3), left (-3,0)",
+  "reference_orientation": "Each tile as it lies in BGG image 4491187 (https://boardgamegeek.com/image/4491187): the small tile letter is printed upright just left of and below the centre hex. Photo layout: top row W, U, T; bottom row X, V, S.",
+  "in_range": "all 37 hexes satisfy max(|q|,|r|,|q+r|) <= 3; centre is (0,0)"
+ },
+ "legend": {
+  "jungle": "cost = machete power needed",
+  "water": "cost = paddle power needed",
+  "village": "cost = coin power needed",
+  "rubble": "cost = number of cards to discard",
+  "basecamp": "cost = number of cards to remove from the game",
+  "mountain": "cannot be entered normally; cost is 0 and has no meaning; cave=true marks a cave mountain",
+  "demon": "no card is played to enter; draw one curse per demon symbol (field demons); cost is 0",
+  "tunnel": "entered like a demon space (draw one curse per demon symbol, field demons); tunnel spaces on the same tile count as adjacent to each other; tunnel=true",
+  "cave": "ASSUMPTION: a mountain drawn with an orange glowing cave mouth was recorded as cave=true",
+  "tunnelColour": "colour of the tunnel art as seen in the photo. The rulebook links tunnels by 'same terrain tile' only and never mentions colour."
+ },
+ "side_pairing": {
+  "status": "NOT VERIFIED",
+  "inferred": "S/T, U/V, W/X are the two sides of the three physical tiles",
+  "basis": "Inference only: the rulebook says 3 double-sided terrain tiles, the six sides are lettered S to X, and each of the six official routes uses exactly one side from each inferred pair. No source read in this session states the pairing. Rechecked 2026-12-09: no source names the pairs. Extra hints, not proof: the base game pairs consecutive letters (C/D to M/N, O/P, Q/R; base-rules.md section 1), and the New Paths sheet says 'Use all of the 3 new terrain tiles', which every official route does with one side from each inferred pair."
+ },
+ "tiles": [
+  {
+   "id": "S",
+   "edition_of_photo": "2018 Ravensburger (Vohwinkel art)",
+   "letter_seen_on_tile": false,
+   "tunnel_colour": "green",
+   "source": "https://boardgamegeek.com/image/4491187",
+   "pass_1": "BGG image 4491187 (bottom right tile), full transcription",
+   "pass_2": "BGG image 4491172 (Demon Gorge map photo) plus zoomed quadrants of 4491187",
+   "disagreements": [],
+   "notes": "The printed letter is not visible in image 4491187. The tile is identified as S because the same tile sits where the official New Paths sheet labels S in the Demon Gorge route.",
+   "terrain_counts": {
+    "village": 11,
+    "demon": 2,
+    "jungle": 11,
+    "water": 8,
+    "tunnel": 3,
+    "basecamp": 1,
+    "cave": 1
+   },
+   "hexes": [
+    {
+     "q": 0,
+     "r": -3,
+     "terrain": "village",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 1,
+     "r": -3,
+     "terrain": "demon",
+     "cost": 0,
+     "cave": false,
+     "demons": 1,
+     "tunnel": false
+    },
+    {
+     "q": 2,
+     "r": -3,
+     "terrain": "jungle",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 3,
+     "r": -3,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -1,
+     "r": -2,
+     "terrain": "tunnel",
+     "cost": 0,
+     "cave": false,
+     "demons": 1,
+     "tunnel": true,
+     "tunnelColour": "green"
+    },
+    {
+     "q": 0,
+     "r": -2,
+     "terrain": "jungle",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 1,
+     "r": -2,
+     "terrain": "water",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 2,
+     "r": -2,
+     "terrain": "village",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 3,
+     "r": -2,
+     "terrain": "jungle",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -2,
+     "r": -1,
+     "terrain": "village",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -1,
+     "r": -1,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 0,
+     "r": -1,
+     "terrain": "village",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 1,
+     "r": -1,
+     "terrain": "jungle",
+     "cost": 3,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 2,
+     "r": -1,
+     "terrain": "tunnel",
+     "cost": 0,
+     "cave": false,
+     "demons": 2,
+     "tunnel": true,
+     "tunnelColour": "green"
+    },
+    {
+     "q": 3,
+     "r": -1,
+     "terrain": "village",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -3,
+     "r": 0,
+     "terrain": "jungle",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -2,
+     "r": 0,
+     "terrain": "basecamp",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -1,
+     "r": 0,
+     "terrain": "jungle",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 0,
+     "r": 0,
+     "terrain": "mountain",
+     "cost": 0,
+     "cave": true,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 1,
+     "r": 0,
+     "terrain": "village",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 2,
+     "r": 0,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 3,
+     "r": 0,
+     "terrain": "jungle",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -3,
+     "r": 1,
+     "terrain": "village",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -2,
+     "r": 1,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -1,
+     "r": 1,
+     "terrain": "village",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 0,
+     "r": 1,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 1,
+     "r": 1,
+     "terrain": "jungle",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 2,
+     "r": 1,
+     "terrain": "village",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -3,
+     "r": 2,
+     "terrain": "jungle",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -2,
+     "r": 2,
+     "terrain": "tunnel",
+     "cost": 0,
+     "cave": false,
+     "demons": 1,
+     "tunnel": true,
+     "tunnelColour": "green"
+    },
+    {
+     "q": -1,
+     "r": 2,
+     "terrain": "jungle",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 0,
+     "r": 2,
+     "terrain": "demon",
+     "cost": 0,
+     "cave": false,
+     "demons": 1,
+     "tunnel": false
+    },
+    {
+     "q": 1,
+     "r": 2,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -3,
+     "r": 3,
+     "terrain": "village",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -2,
+     "r": 3,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -1,
+     "r": 3,
+     "terrain": "village",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 0,
+     "r": 3,
+     "terrain": "jungle",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    }
+   ]
+  },
+  {
+   "id": "T",
+   "edition_of_photo": "2018 Ravensburger (Vohwinkel art)",
+   "letter_seen_on_tile": true,
+   "tunnel_colour": null,
+   "source": "https://boardgamegeek.com/image/4491187",
+   "pass_1": "BGG image 4491187 (top right tile), full transcription",
+   "pass_2": "BGG image 4491168 (Across the Pass map photo) plus zoomed quadrants of 4491187",
+   "disagreements": [
+    "Pass 1 read (0,-2) as jungle 4. Zooms of both photos show jungle 3 at (0,-2) and jungle 4 at (1,-2). Recorded: jungle 3 at (0,-2)."
+   ],
+   "notes": "Base camp at (3,0) shows two cards, read as cost 2 (medium to high confidence).",
+   "terrain_counts": {
+    "demon": 10,
+    "village": 9,
+    "water": 6,
+    "jungle": 6,
+    "mountain": 3,
+    "cave": 2,
+    "basecamp": 1
+   },
+   "hexes": [
+    {
+     "q": 0,
+     "r": -3,
+     "terrain": "demon",
+     "cost": 0,
+     "cave": false,
+     "demons": 1,
+     "tunnel": false
+    },
+    {
+     "q": 1,
+     "r": -3,
+     "terrain": "village",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 2,
+     "r": -3,
+     "terrain": "village",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 3,
+     "r": -3,
+     "terrain": "demon",
+     "cost": 0,
+     "cave": false,
+     "demons": 1,
+     "tunnel": false
+    },
+    {
+     "q": -1,
+     "r": -2,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 0,
+     "r": -2,
+     "terrain": "jungle",
+     "cost": 3,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 1,
+     "r": -2,
+     "terrain": "jungle",
+     "cost": 4,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 2,
+     "r": -2,
+     "terrain": "demon",
+     "cost": 0,
+     "cave": false,
+     "demons": 2,
+     "tunnel": false
+    },
+    {
+     "q": 3,
+     "r": -2,
+     "terrain": "mountain",
+     "cost": 0,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -2,
+     "r": -1,
+     "terrain": "demon",
+     "cost": 0,
+     "cave": false,
+     "demons": 1,
+     "tunnel": false
+    },
+    {
+     "q": -1,
+     "r": -1,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 0,
+     "r": -1,
+     "terrain": "village",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 1,
+     "r": -1,
+     "terrain": "village",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 2,
+     "r": -1,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 3,
+     "r": -1,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -3,
+     "r": 0,
+     "terrain": "demon",
+     "cost": 0,
+     "cave": false,
+     "demons": 1,
+     "tunnel": false
+    },
+    {
+     "q": -2,
+     "r": 0,
+     "terrain": "mountain",
+     "cost": 0,
+     "cave": true,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -1,
+     "r": 0,
+     "terrain": "mountain",
+     "cost": 0,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 0,
+     "r": 0,
+     "terrain": "demon",
+     "cost": 0,
+     "cave": false,
+     "demons": 2,
+     "tunnel": false
+    },
+    {
+     "q": 1,
+     "r": 0,
+     "terrain": "village",
+     "cost": 4,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 2,
+     "r": 0,
+     "terrain": "mountain",
+     "cost": 0,
+     "cave": true,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 3,
+     "r": 0,
+     "terrain": "basecamp",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -3,
+     "r": 1,
+     "terrain": "demon",
+     "cost": 0,
+     "cave": false,
+     "demons": 1,
+     "tunnel": false
+    },
+    {
+     "q": -2,
+     "r": 1,
+     "terrain": "jungle",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -1,
+     "r": 1,
+     "terrain": "village",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 0,
+     "r": 1,
+     "terrain": "village",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 1,
+     "r": 1,
+     "terrain": "jungle",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 2,
+     "r": 1,
+     "terrain": "jungle",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -3,
+     "r": 2,
+     "terrain": "jungle",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -2,
+     "r": 2,
+     "terrain": "water",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -1,
+     "r": 2,
+     "terrain": "water",
+     "cost": 3,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 0,
+     "r": 2,
+     "terrain": "demon",
+     "cost": 0,
+     "cave": false,
+     "demons": 2,
+     "tunnel": false
+    },
+    {
+     "q": 1,
+     "r": 2,
+     "terrain": "mountain",
+     "cost": 0,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -3,
+     "r": 3,
+     "terrain": "demon",
+     "cost": 0,
+     "cave": false,
+     "demons": 1,
+     "tunnel": false
+    },
+    {
+     "q": -2,
+     "r": 3,
+     "terrain": "village",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -1,
+     "r": 3,
+     "terrain": "village",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 0,
+     "r": 3,
+     "terrain": "demon",
+     "cost": 0,
+     "cave": false,
+     "demons": 1,
+     "tunnel": false
+    }
+   ]
+  },
+  {
+   "id": "U",
+   "edition_of_photo": "2018 Ravensburger (Vohwinkel art)",
+   "letter_seen_on_tile": true,
+   "tunnel_colour": "blue",
+   "source": "https://boardgamegeek.com/image/4491187",
+   "pass_1": "BGG image 4491187 (top middle tile), full transcription",
+   "pass_2": "BGG image 4491172 (Demon Gorge map photo) plus zoomed quadrants of 4491187",
+   "disagreements": [],
+   "notes": "",
+   "terrain_counts": {
+    "demon": 2,
+    "water": 9,
+    "village": 9,
+    "tunnel": 3,
+    "mountain": 4,
+    "cave": 1,
+    "jungle": 9
+   },
+   "hexes": [
+    {
+     "q": 0,
+     "r": -3,
+     "terrain": "demon",
+     "cost": 0,
+     "cave": false,
+     "demons": 1,
+     "tunnel": false
+    },
+    {
+     "q": 1,
+     "r": -3,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 2,
+     "r": -3,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 3,
+     "r": -3,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -1,
+     "r": -2,
+     "terrain": "village",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 0,
+     "r": -2,
+     "terrain": "water",
+     "cost": 3,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 1,
+     "r": -2,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 2,
+     "r": -2,
+     "terrain": "tunnel",
+     "cost": 0,
+     "cave": false,
+     "demons": 2,
+     "tunnel": true,
+     "tunnelColour": "blue"
+    },
+    {
+     "q": 3,
+     "r": -2,
+     "terrain": "water",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -2,
+     "r": -1,
+     "terrain": "village",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -1,
+     "r": -1,
+     "terrain": "village",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 0,
+     "r": -1,
+     "terrain": "mountain",
+     "cost": 0,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 1,
+     "r": -1,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 2,
+     "r": -1,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 3,
+     "r": -1,
+     "terrain": "water",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -3,
+     "r": 0,
+     "terrain": "village",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -2,
+     "r": 0,
+     "terrain": "tunnel",
+     "cost": 0,
+     "cave": false,
+     "demons": 1,
+     "tunnel": true,
+     "tunnelColour": "blue"
+    },
+    {
+     "q": -1,
+     "r": 0,
+     "terrain": "village",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 0,
+     "r": 0,
+     "terrain": "mountain",
+     "cost": 0,
+     "cave": true,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 1,
+     "r": 0,
+     "terrain": "mountain",
+     "cost": 0,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 2,
+     "r": 0,
+     "terrain": "jungle",
+     "cost": 4,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 3,
+     "r": 0,
+     "terrain": "mountain",
+     "cost": 0,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -3,
+     "r": 1,
+     "terrain": "village",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -2,
+     "r": 1,
+     "terrain": "village",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -1,
+     "r": 1,
+     "terrain": "mountain",
+     "cost": 0,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 0,
+     "r": 1,
+     "terrain": "jungle",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 1,
+     "r": 1,
+     "terrain": "jungle",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 2,
+     "r": 1,
+     "terrain": "jungle",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -3,
+     "r": 2,
+     "terrain": "village",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -2,
+     "r": 2,
+     "terrain": "village",
+     "cost": 3,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -1,
+     "r": 2,
+     "terrain": "jungle",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 0,
+     "r": 2,
+     "terrain": "tunnel",
+     "cost": 0,
+     "cave": false,
+     "demons": 1,
+     "tunnel": true,
+     "tunnelColour": "blue"
+    },
+    {
+     "q": 1,
+     "r": 2,
+     "terrain": "jungle",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -3,
+     "r": 3,
+     "terrain": "demon",
+     "cost": 0,
+     "cave": false,
+     "demons": 1,
+     "tunnel": false
+    },
+    {
+     "q": -2,
+     "r": 3,
+     "terrain": "jungle",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -1,
+     "r": 3,
+     "terrain": "jungle",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 0,
+     "r": 3,
+     "terrain": "jungle",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    }
+   ]
+  },
+  {
+   "id": "V",
+   "edition_of_photo": "2018 Ravensburger (Vohwinkel art)",
+   "letter_seen_on_tile": true,
+   "tunnel_colour": null,
+   "source": "https://boardgamegeek.com/image/4491187",
+   "pass_1": "BGG image 4491187 (bottom middle tile), full transcription",
+   "pass_2": "Zoomed quadrants of the same image 4491187 only. No independent second photo was used.",
+   "disagreements": [],
+   "notes": "Lower confidence than the other tiles: both passes use the same photo.",
+   "terrain_counts": {
+    "water": 22,
+    "mountain": 3,
+    "jungle": 6,
+    "demon": 4,
+    "cave": 1,
+    "basecamp": 1
+   },
+   "hexes": [
+    {
+     "q": 0,
+     "r": -3,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 1,
+     "r": -3,
+     "terrain": "water",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 2,
+     "r": -3,
+     "terrain": "mountain",
+     "cost": 0,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 3,
+     "r": -3,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -1,
+     "r": -2,
+     "terrain": "water",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 0,
+     "r": -2,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 1,
+     "r": -2,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 2,
+     "r": -2,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 3,
+     "r": -2,
+     "terrain": "jungle",
+     "cost": 3,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -2,
+     "r": -1,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -1,
+     "r": -1,
+     "terrain": "demon",
+     "cost": 0,
+     "cave": false,
+     "demons": 1,
+     "tunnel": false
+    },
+    {
+     "q": 0,
+     "r": -1,
+     "terrain": "demon",
+     "cost": 0,
+     "cave": false,
+     "demons": 1,
+     "tunnel": false
+    },
+    {
+     "q": 1,
+     "r": -1,
+     "terrain": "water",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 2,
+     "r": -1,
+     "terrain": "demon",
+     "cost": 0,
+     "cave": false,
+     "demons": 2,
+     "tunnel": false
+    },
+    {
+     "q": 3,
+     "r": -1,
+     "terrain": "jungle",
+     "cost": 3,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -3,
+     "r": 0,
+     "terrain": "mountain",
+     "cost": 0,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -2,
+     "r": 0,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -1,
+     "r": 0,
+     "terrain": "demon",
+     "cost": 0,
+     "cave": false,
+     "demons": 1,
+     "tunnel": false
+    },
+    {
+     "q": 0,
+     "r": 0,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 1,
+     "r": 0,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 2,
+     "r": 0,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 3,
+     "r": 0,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -3,
+     "r": 1,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -2,
+     "r": 1,
+     "terrain": "water",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -1,
+     "r": 1,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 0,
+     "r": 1,
+     "terrain": "mountain",
+     "cost": 0,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 1,
+     "r": 1,
+     "terrain": "mountain",
+     "cost": 0,
+     "cave": true,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 2,
+     "r": 1,
+     "terrain": "water",
+     "cost": 3,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -3,
+     "r": 2,
+     "terrain": "water",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -2,
+     "r": 2,
+     "terrain": "jungle",
+     "cost": 3,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -1,
+     "r": 2,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 0,
+     "r": 2,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 1,
+     "r": 2,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -3,
+     "r": 3,
+     "terrain": "basecamp",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -2,
+     "r": 3,
+     "terrain": "jungle",
+     "cost": 3,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -1,
+     "r": 3,
+     "terrain": "jungle",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 0,
+     "r": 3,
+     "terrain": "jungle",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    }
+   ]
+  },
+  {
+   "id": "W",
+   "edition_of_photo": "2018 Ravensburger (Vohwinkel art)",
+   "letter_seen_on_tile": true,
+   "tunnel_colour": "pink",
+   "source": "https://boardgamegeek.com/image/4491187",
+   "pass_1": "BGG image 4491187 (top left tile), full transcription",
+   "pass_2": "BGG image 4491168 (Across the Pass map photo) plus zoomed quadrants of 4491187",
+   "disagreements": [],
+   "notes": "",
+   "terrain_counts": {
+    "cave": 1,
+    "water": 8,
+    "jungle": 11,
+    "demon": 7,
+    "mountain": 3,
+    "village": 4,
+    "rubble": 1,
+    "tunnel": 2
+   },
+   "hexes": [
+    {
+     "q": 0,
+     "r": -3,
+     "terrain": "mountain",
+     "cost": 0,
+     "cave": true,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 1,
+     "r": -3,
+     "terrain": "water",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 2,
+     "r": -3,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 3,
+     "r": -3,
+     "terrain": "jungle",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -1,
+     "r": -2,
+     "terrain": "jungle",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 0,
+     "r": -2,
+     "terrain": "demon",
+     "cost": 0,
+     "cave": false,
+     "demons": 1,
+     "tunnel": false
+    },
+    {
+     "q": 1,
+     "r": -2,
+     "terrain": "demon",
+     "cost": 0,
+     "cave": false,
+     "demons": 1,
+     "tunnel": false
+    },
+    {
+     "q": 2,
+     "r": -2,
+     "terrain": "water",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 3,
+     "r": -2,
+     "terrain": "jungle",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -2,
+     "r": -1,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -1,
+     "r": -1,
+     "terrain": "jungle",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 0,
+     "r": -1,
+     "terrain": "mountain",
+     "cost": 0,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 1,
+     "r": -1,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 2,
+     "r": -1,
+     "terrain": "demon",
+     "cost": 0,
+     "cave": false,
+     "demons": 1,
+     "tunnel": false
+    },
+    {
+     "q": 3,
+     "r": -1,
+     "terrain": "jungle",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -3,
+     "r": 0,
+     "terrain": "demon",
+     "cost": 0,
+     "cave": false,
+     "demons": 1,
+     "tunnel": false
+    },
+    {
+     "q": -2,
+     "r": 0,
+     "terrain": "jungle",
+     "cost": 3,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -1,
+     "r": 0,
+     "terrain": "village",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 0,
+     "r": 0,
+     "terrain": "rubble",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 1,
+     "r": 0,
+     "terrain": "water",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 2,
+     "r": 0,
+     "terrain": "jungle",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 3,
+     "r": 0,
+     "terrain": "tunnel",
+     "cost": 0,
+     "cave": false,
+     "demons": 2,
+     "tunnel": true,
+     "tunnelColour": "pink"
+    },
+    {
+     "q": -3,
+     "r": 1,
+     "terrain": "jungle",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -2,
+     "r": 1,
+     "terrain": "tunnel",
+     "cost": 0,
+     "cave": false,
+     "demons": 1,
+     "tunnel": true,
+     "tunnelColour": "pink"
+    },
+    {
+     "q": -1,
+     "r": 1,
+     "terrain": "village",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 0,
+     "r": 1,
+     "terrain": "mountain",
+     "cost": 0,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 1,
+     "r": 1,
+     "terrain": "jungle",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 2,
+     "r": 1,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -3,
+     "r": 2,
+     "terrain": "jungle",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -2,
+     "r": 2,
+     "terrain": "village",
+     "cost": 3,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -1,
+     "r": 2,
+     "terrain": "demon",
+     "cost": 0,
+     "cave": false,
+     "demons": 1,
+     "tunnel": false
+    },
+    {
+     "q": 0,
+     "r": 2,
+     "terrain": "demon",
+     "cost": 0,
+     "cave": false,
+     "demons": 1,
+     "tunnel": false
+    },
+    {
+     "q": 1,
+     "r": 2,
+     "terrain": "jungle",
+     "cost": 3,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -3,
+     "r": 3,
+     "terrain": "demon",
+     "cost": 0,
+     "cave": false,
+     "demons": 1,
+     "tunnel": false
+    },
+    {
+     "q": -2,
+     "r": 3,
+     "terrain": "village",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -1,
+     "r": 3,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 0,
+     "r": 3,
+     "terrain": "mountain",
+     "cost": 0,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    }
+   ]
+  },
+  {
+   "id": "X",
+   "edition_of_photo": "2018 Ravensburger (Vohwinkel art)",
+   "letter_seen_on_tile": true,
+   "tunnel_colour": "pink",
+   "source": "https://boardgamegeek.com/image/4491187",
+   "pass_1": "BGG image 4491187 (bottom left tile), full transcription",
+   "pass_2": "BGG image 6564297 (Dutrait art edition photo of tile X): same layout hex for hex",
+   "disagreements": [],
+   "notes": "The only tile checked against a photo of the Dutrait art edition.",
+   "terrain_counts": {
+    "jungle": 15,
+    "demon": 7,
+    "tunnel": 3,
+    "water": 7,
+    "village": 3,
+    "basecamp": 1,
+    "cave": 1
+   },
+   "hexes": [
+    {
+     "q": 0,
+     "r": -3,
+     "terrain": "jungle",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 1,
+     "r": -3,
+     "terrain": "jungle",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 2,
+     "r": -3,
+     "terrain": "jungle",
+     "cost": 3,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 3,
+     "r": -3,
+     "terrain": "demon",
+     "cost": 0,
+     "cave": false,
+     "demons": 1,
+     "tunnel": false
+    },
+    {
+     "q": -1,
+     "r": -2,
+     "terrain": "demon",
+     "cost": 0,
+     "cave": false,
+     "demons": 1,
+     "tunnel": false
+    },
+    {
+     "q": 0,
+     "r": -2,
+     "terrain": "tunnel",
+     "cost": 0,
+     "cave": false,
+     "demons": 2,
+     "tunnel": true,
+     "tunnelColour": "pink"
+    },
+    {
+     "q": 1,
+     "r": -2,
+     "terrain": "demon",
+     "cost": 0,
+     "cave": false,
+     "demons": 1,
+     "tunnel": false
+    },
+    {
+     "q": 2,
+     "r": -2,
+     "terrain": "jungle",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 3,
+     "r": -2,
+     "terrain": "jungle",
+     "cost": 3,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -2,
+     "r": -1,
+     "terrain": "jungle",
+     "cost": 3,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -1,
+     "r": -1,
+     "terrain": "jungle",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 0,
+     "r": -1,
+     "terrain": "jungle",
+     "cost": 3,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 1,
+     "r": -1,
+     "terrain": "demon",
+     "cost": 0,
+     "cave": false,
+     "demons": 1,
+     "tunnel": false
+    },
+    {
+     "q": 2,
+     "r": -1,
+     "terrain": "demon",
+     "cost": 0,
+     "cave": false,
+     "demons": 1,
+     "tunnel": false
+    },
+    {
+     "q": 3,
+     "r": -1,
+     "terrain": "jungle",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -3,
+     "r": 0,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -2,
+     "r": 0,
+     "terrain": "water",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -1,
+     "r": 0,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 0,
+     "r": 0,
+     "terrain": "jungle",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 1,
+     "r": 0,
+     "terrain": "jungle",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 2,
+     "r": 0,
+     "terrain": "tunnel",
+     "cost": 0,
+     "cave": false,
+     "demons": 2,
+     "tunnel": true,
+     "tunnelColour": "pink"
+    },
+    {
+     "q": 3,
+     "r": 0,
+     "terrain": "demon",
+     "cost": 0,
+     "cave": false,
+     "demons": 1,
+     "tunnel": false
+    },
+    {
+     "q": -3,
+     "r": 1,
+     "terrain": "jungle",
+     "cost": 3,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -2,
+     "r": 1,
+     "terrain": "tunnel",
+     "cost": 0,
+     "cave": false,
+     "demons": 1,
+     "tunnel": true,
+     "tunnelColour": "pink"
+    },
+    {
+     "q": -1,
+     "r": 1,
+     "terrain": "water",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 0,
+     "r": 1,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 1,
+     "r": 1,
+     "terrain": "jungle",
+     "cost": 3,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 2,
+     "r": 1,
+     "terrain": "jungle",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -3,
+     "r": 2,
+     "terrain": "village",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -2,
+     "r": 2,
+     "terrain": "basecamp",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -1,
+     "r": 2,
+     "terrain": "mountain",
+     "cost": 0,
+     "cave": true,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 0,
+     "r": 2,
+     "terrain": "water",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 1,
+     "r": 2,
+     "terrain": "demon",
+     "cost": 0,
+     "cave": false,
+     "demons": 1,
+     "tunnel": false
+    },
+    {
+     "q": -3,
+     "r": 3,
+     "terrain": "village",
+     "cost": 3,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -2,
+     "r": 3,
+     "terrain": "village",
+     "cost": 2,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": -1,
+     "r": 3,
+     "terrain": "jungle",
+     "cost": 3,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    },
+    {
+     "q": 0,
+     "r": 3,
+     "terrain": "water",
+     "cost": 1,
+     "cave": false,
+     "demons": 0,
+     "tunnel": false
+    }
+   ]
+  }
+ ],
+ "tavern": {
+  "name": "hero games tavern (German: Spielunke der Helden)",
+  "source": "https://boardgamegeek.com/image/4491180",
+  "description": "One double-sided piece with 3 spaces in a single straight row, plus a strip of camp art with no spaces. Not a 37-hex tile. It is attached to an edge of a terrain tile.",
+  "local_coordinates": "three hexes in one row: (0,0), (1,0), (2,0) in the same axial convention",
+  "sides": [
+   {
+    "side": "village",
+    "hexes": [
+     {
+      "q": 0,
+      "r": 0,
+      "terrain": "village",
+      "cost": 1,
+      "cave": false,
+      "demons": 0,
+      "tunnel": false
+     },
+     {
+      "q": 1,
+      "r": 0,
+      "terrain": "village",
+      "cost": 1,
+      "cave": false,
+      "demons": 0,
+      "tunnel": false
+     },
+     {
+      "q": 2,
+      "r": 0,
+      "terrain": "village",
+      "cost": 1,
+      "cave": false,
+      "demons": 0,
+      "tunnel": false
+     }
+    ]
+   },
+   {
+    "side": "rubble",
+    "hexes": [
+     {
+      "q": 0,
+      "r": 0,
+      "terrain": "rubble",
+      "cost": 1,
+      "cave": false,
+      "demons": 0,
+      "tunnel": false
+     },
+     {
+      "q": 1,
+      "r": 0,
+      "terrain": "rubble",
+      "cost": 1,
+      "cave": false,
+      "demons": 0,
+      "tunnel": false
+     },
+     {
+      "q": 2,
+      "r": 0,
+      "terrain": "rubble",
+      "cost": 1,
+      "cave": false,
+      "demons": 0,
+      "tunnel": false
+     }
+    ]
+   }
+  ],
+  "not_verified": [
+   "Which side to use: the rulebook and the setup sheet do not say. The official route diagrams show a side per route (see the notes file).",
+   "Exact hex positions of the tavern against the host tile in each official route."
+  ]
+ },
+ "blockades": [
+  {
+   "number": 7,
+   "demons": 1,
+   "source": "https://boardgamegeek.com/image/4491184",
+   "note": "one demon symbol in every photo seen",
+   "curses_to_pass": 1,
+   "curses_source": "One curse per new blockade, whatever it shows. EN rulebook: 'To pass a blockade, you must draw a curse.' DE: 'musst du also einen Fluch ziehen.' PL: 'gracz musi wylosowac 1 znacznik ze stosu klatw.' Checked 2026-12-09, see heroes-hexes.md 2.7."
+  },
+  {
+   "number": 8,
+   "demons": null,
+   "source": "https://boardgamegeek.com/image/6926460",
+   "note": "CONFLICT between printings. Photo 4491184 (2018 copy) shows 1 demon symbol. Photo 6926460 shows a Vohwinkel-art copy with 2 demon symbols and a Dutrait-art copy with 1. BGG threads 2319652 and 3345686 report both variants among first edition owners. The Ravensburger promo image 4308151 shows 2. No official statement found. Added 2026-12-09: BGG image 7514574 (Vohwinkel 8 with 2 faces, Dutrait 8 with 1) and BGG image 5076978 (Vohwinkel 8 with 2 faces) were viewed. The symbol count does not change the cost: see curses_to_pass.",
+   "observed_variants": [
+    1,
+    2
+   ],
+   "curses_to_pass": 1,
+   "curses_source": "One curse per new blockade, whatever it shows. EN rulebook: 'To pass a blockade, you must draw a curse.' DE: 'musst du also einen Fluch ziehen.' PL: 'gracz musi wylosowac 1 znacznik ze stosu klatw.' Checked 2026-12-09, see heroes-hexes.md 2.7."
+  }
+ ]
+}

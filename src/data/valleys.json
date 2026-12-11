@@ -1,0 +1,83 @@
+[
+  {"id": "valley_1", "hexes": [
+    {"q": 0, "r": 0, "t": "village", "c": 3},
+    {"q": 0, "r": -1, "t": "jungle", "c": 1},
+    {"q": 1, "r": -1, "t": "jungle", "c": 1},
+    {"q": 1, "r": 0, "t": "basecamp", "c": 1},
+    {"q": 0, "r": 1, "t": "village", "c": 2},
+    {"q": -1, "r": 1, "t": "jungle", "c": 1, "owl": true},
+    {"q": -1, "r": 0, "t": "jungle", "c": 1}
+  ]},
+  {"id": "valley_2", "hexes": [
+    {"q": 0, "r": 0, "t": "rubble", "c": 3},
+    {"q": 0, "r": -1, "t": "rubble", "c": 2},
+    {"q": 1, "r": -1, "t": "jungle", "c": 3},
+    {"q": 1, "r": 0, "t": "rubble", "c": 2},
+    {"q": 0, "r": 1, "t": "village", "c": 3},
+    {"q": -1, "r": 1, "t": "jungle", "c": 1, "owl": true},
+    {"q": -1, "r": 0, "t": "jungle", "c": 1}
+  ]},
+  {"id": "valley_3", "hexes": [
+    {"q": 0, "r": 0, "t": "village", "c": 2},
+    {"q": 0, "r": -1, "t": "water", "c": 1},
+    {"q": 1, "r": -1, "t": "water", "c": 1},
+    {"q": 1, "r": 0, "t": "water", "c": 3},
+    {"q": 0, "r": 1, "t": "village", "c": 2},
+    {"q": -1, "r": 1, "t": "water", "c": 1, "owl": true},
+    {"q": -1, "r": 0, "t": "water", "c": 1}
+  ]},
+  {"id": "valley_4", "hexes": [
+    {"q": 0, "r": 0, "t": "jungle", "c": 3},
+    {"q": 0, "r": -1, "t": "village", "c": 2},
+    {"q": 1, "r": -1, "t": "village", "c": 1},
+    {"q": 1, "r": 0, "t": "water", "c": 1},
+    {"q": 0, "r": 1, "t": "water", "c": 1},
+    {"q": -1, "r": 1, "t": "village", "c": 1, "owl": true},
+    {"q": -1, "r": 0, "t": "village", "c": 2}
+  ]},
+  {"id": "valley_5", "hexes": [
+    {"q": 0, "r": 0, "t": "jungle", "c": 3},
+    {"q": 0, "r": -1, "t": "jungle", "c": 1},
+    {"q": 1, "r": -1, "t": "jungle", "c": 1},
+    {"q": 1, "r": 0, "t": "water", "c": 2},
+    {"q": 0, "r": 1, "t": "jungle", "c": 3},
+    {"q": -1, "r": 1, "t": "jungle", "c": 1, "owl": true},
+    {"q": -1, "r": 0, "t": "jungle", "c": 1}
+  ]},
+  {"id": "valley_6", "hexes": [
+    {"q": 0, "r": 0, "t": "mountain", "c": 0},
+    {"q": 0, "r": -1, "t": "village", "c": 1},
+    {"q": 1, "r": -1, "t": "village", "c": 1},
+    {"q": 1, "r": 0, "t": "village", "c": 3},
+    {"q": 0, "r": 1, "t": "jungle", "c": 3},
+    {"q": -1, "r": 1, "t": "village", "c": 1, "owl": true},
+    {"q": -1, "r": 0, "t": "village", "c": 1}
+  ]},
+  {"id": "valley_7", "hexes": [
+    {"q": 0, "r": 0, "t": "water", "c": 1},
+    {"q": 0, "r": -1, "t": "mountain", "c": 0},
+    {"q": 1, "r": -1, "t": "water", "c": 1},
+    {"q": 1, "r": 0, "t": "jungle", "c": 2},
+    {"q": 0, "r": 1, "t": "jungle", "c": 3},
+    {"q": -1, "r": 1, "t": "village", "c": 1, "owl": true},
+    {"q": -1, "r": 0, "t": "village", "c": 3}
+  ]},
+  {"id": "valley_8", "hexes": [
+    {"q": 0, "r": 0, "t": "mountain", "c": 0},
+    {"q": 0, "r": -1, "t": "mountain", "c": 0},
+    {"q": 1, "r": -1, "t": "water", "c": 1},
+    {"q": 1, "r": 0, "t": "water", "c": 1},
+    {"q": 0, "r": 1, "t": "water", "c": 1},
+    {"q": -1, "r": 1, "t": "jungle", "c": 2, "owl": true},
+    {"q": -1, "r": 0, "t": "jungle", "c": 2}
+  ]},
+  {"id": "valley_9", "hexes": [
+    {"q": 0, "r": 0, "t": "water", "c": 1},
+    {"q": 0, "r": -1, "t": "village", "c": 3},
+    {"q": 1, "r": -1, "t": "mountain", "c": 0},
+    {"q": 1, "r": 0, "t": "water", "c": 1},
+    {"q": 0, "r": 1, "t": "mountain", "c": 0},
+    {"q": -1, "r": 1, "t": "water", "c": 1, "owl": true},
+    {"q": -1, "r": 0, "t": "mountain", "c": 0}
+  ]}
+]

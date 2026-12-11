@@ -1,0 +1,1143 @@
+{
+  "expansion": "The Quest for El Dorado: Dangers & Muisca (Polish edition: Wyprawa do El Dorado, dodatek II: Mokradła)",
+  "status": "Front faces from publisher images, two passes. Reverse faces are NOT VERIFIED except where listed under seen_only_in_examples and seen_in_user_photo.",
+  "coordinate_system": {
+    "hex_orientation": "pointy-top (a hex has a corner at the top; rows of hexes run left to right). This is how the rulebook draws the skull strip, swamps, rivers and mountain passes.",
+    "axes": "axial (q, r). q increases to the east (right). r increases to the south-east (down-right).",
+    "neighbours": {
+      "E": [
+        1,
+        0
+      ],
+      "W": [
+        -1,
+        0
+      ],
+      "SE": [
+        0,
+        1
+      ],
+      "NW": [
+        0,
+        -1
+      ],
+      "NE": [
+        1,
+        -1
+      ],
+      "SW": [
+        -1,
+        1
+      ]
+    },
+    "reference_orientation": "Each piece is recorded the way it is printed in the rulebook component picture, except the whirlpool, which the picture shows rotated 30 degrees (flat-top). It was turned 30 degrees clockwise to fit this pointy-top grid. Pieces can be placed in any rotation in play, so only relative positions and arrow directions matter.",
+    "origin": "13-hex strips and 7-hex pieces: (0,0) is the centre hex. 3-hex mountain passes: (0,0) is the middle hex. 4-hex rivers: (0,0) is the left end hex as pictured. 3-hex triangles (lakes, shrines): no centre hex exists, so (0,0) is the top hex as pictured.",
+    "cost": "Number of symbols printed on the hex. For swamp hexes it is the crocodile count and the card power must match it exactly.",
+    "extra_markers": {
+      "skull": "true when the hex shows a skull (may not end the turn there)",
+      "arrow": "direction of the white arrow (rapids), using the neighbour names above",
+      "shrine": "colour of the shrine the hex belongs to"
+    }
+  },
+  "sources": {
+    "A": "NK rulebook, expansion II, pages 3 to 7: http://gry.nk.com.pl/wp-content/uploads/2023/05/Wyprawa-do-El-Dorado-Mokradła-dodatek-II.pdf (saved sources/muisca/nk-mokradla-dodatek-II.pdf, 220 dpi crops in sources/muisca/pass2/)",
+    "B": "NK product gallery images: https://gry.nk.com.pl/wp-content/uploads/2023/03/mokradla_i_smoki_3.jpg and mokradla_i_smoki_5.jpg (saved sources/muisca/nk-images/, crops in sources/muisca/crops/)",
+    "C": "User photo of the physical pieces, BGG image 8586507: https://boardgamegeek.com/image/8586507 (saved sources/muisca/bgg-images/pic8586507.jpg). Taken at an angle; viewed and cropped 2026-12-09. SECONDARY (not publisher art)."
+  },
+  "pass_notes": "Pass 1 read source B. Pass 2 read source A on its own. Both sources are publisher art of the same faces, so two passes guard against misreading, not against a wrong picture. No physical tile and no digital data source was found.",
+  "disagreements": [
+    "Whirlpool arrows: pass 1 could not read them. Pass 2 read them at 4x zoom. Single reading, see the tile note.",
+    "Mountain pass 1: pass 1 was unsure of the card count on the rubble hex. Pass 2 at zoom shows 2 cards. Recorded as 2.",
+    "No other disagreement between the two passes."
+  ],
+  "tiles": [
+    {
+      "id": "skull_strip",
+      "name_pl": "płytka terenu z czaszkami",
+      "name_en_secondary": "dangerous terrain strip",
+      "count": 1,
+      "shape": "13 hexes in rows of 4, 5, 4",
+      "source": "A page 3 and B",
+      "passes_agree": true,
+      "reverse_side": "NOT VERIFIED",
+      "hexes": [
+        {
+          "q": -1,
+          "r": -1,
+          "terrain": "village",
+          "cost": 1,
+          "cave": false,
+          "skull": true
+        },
+        {
+          "q": 0,
+          "r": -1,
+          "terrain": "jungle",
+          "cost": 1,
+          "cave": false,
+          "skull": true
+        },
+        {
+          "q": 1,
+          "r": -1,
+          "terrain": "village",
+          "cost": 1,
+          "cave": false,
+          "skull": true
+        },
+        {
+          "q": 2,
+          "r": -1,
+          "terrain": "water",
+          "cost": 1,
+          "cave": false,
+          "skull": true
+        },
+        {
+          "q": -2,
+          "r": 0,
+          "terrain": "water",
+          "cost": 1,
+          "cave": false,
+          "skull": true
+        },
+        {
+          "q": -1,
+          "r": 0,
+          "terrain": "jungle",
+          "cost": 2,
+          "cave": false,
+          "skull": true
+        },
+        {
+          "q": 0,
+          "r": 0,
+          "terrain": "village",
+          "cost": 3,
+          "cave": false,
+          "skull": true
+        },
+        {
+          "q": 1,
+          "r": 0,
+          "terrain": "jungle",
+          "cost": 2,
+          "cave": false,
+          "skull": true
+        },
+        {
+          "q": 2,
+          "r": 0,
+          "terrain": "water",
+          "cost": 1,
+          "cave": false,
+          "skull": true
+        },
+        {
+          "q": -2,
+          "r": 1,
+          "terrain": "jungle",
+          "cost": 1,
+          "cave": false,
+          "skull": true
+        },
+        {
+          "q": -1,
+          "r": 1,
+          "terrain": "water",
+          "cost": 1,
+          "cave": false,
+          "skull": true
+        },
+        {
+          "q": 0,
+          "r": 1,
+          "terrain": "village",
+          "cost": 1,
+          "cave": false,
+          "skull": true
+        },
+        {
+          "q": 1,
+          "r": 1,
+          "terrain": "water",
+          "cost": 1,
+          "cave": false,
+          "skull": true
+        }
+      ]
+    },
+    {
+      "id": "mountain_pass_rubble",
+      "name_pl": "płytka przełęczy górskiej",
+      "name_en_secondary": "mountain",
+      "count": 1,
+      "shape": "3 hexes in a straight row",
+      "source": "A page 3 and B",
+      "passes_agree": true,
+      "reverse_side": "NOT VERIFIED",
+      "hexes": [
+        {
+          "q": -1,
+          "r": 0,
+          "terrain": "mountain",
+          "cost": 0,
+          "cave": false,
+          "skull": false
+        },
+        {
+          "q": 0,
+          "r": 0,
+          "terrain": "rubble",
+          "cost": 2,
+          "cave": false,
+          "skull": true
+        },
+        {
+          "q": 1,
+          "r": 0,
+          "terrain": "mountain",
+          "cost": 0,
+          "cave": false,
+          "skull": false
+        }
+      ]
+    },
+    {
+      "id": "mountain_pass_basecamp",
+      "name_pl": "płytka przełęczy górskiej",
+      "name_en_secondary": "mountain",
+      "count": 1,
+      "shape": "3 hexes in a straight row",
+      "source": "A page 3 and B",
+      "passes_agree": true,
+      "reverse_side": "NOT VERIFIED",
+      "hexes": [
+        {
+          "q": -1,
+          "r": 0,
+          "terrain": "mountain",
+          "cost": 0,
+          "cave": false,
+          "skull": false
+        },
+        {
+          "q": 0,
+          "r": 0,
+          "terrain": "basecamp",
+          "cost": 1,
+          "cave": false,
+          "skull": true
+        },
+        {
+          "q": 1,
+          "r": 0,
+          "terrain": "mountain",
+          "cost": 0,
+          "cave": false,
+          "skull": false
+        }
+      ]
+    },
+    {
+      "id": "river_a",
+      "name_pl": "płytka rwącego nurtu",
+      "name_en_secondary": "river",
+      "count": 1,
+      "shape": "4 hexes in a straight row",
+      "source": "A page 4 and B",
+      "passes_agree": true,
+      "reverse_side": "NOT VERIFIED",
+      "hexes": [
+        {
+          "q": 0,
+          "r": 0,
+          "terrain": "water",
+          "cost": 1,
+          "cave": false,
+          "skull": false,
+          "arrow": "W"
+        },
+        {
+          "q": 1,
+          "r": 0,
+          "terrain": "water",
+          "cost": 1,
+          "cave": false,
+          "skull": false,
+          "arrow": "NW"
+        },
+        {
+          "q": 2,
+          "r": 0,
+          "terrain": "water",
+          "cost": 1,
+          "cave": false,
+          "skull": false,
+          "arrow": "W"
+        },
+        {
+          "q": 3,
+          "r": 0,
+          "terrain": "water",
+          "cost": 1,
+          "cave": false,
+          "skull": false,
+          "arrow": "NW"
+        }
+      ]
+    },
+    {
+      "id": "river_b",
+      "name_pl": "płytka rwącego nurtu",
+      "name_en_secondary": "river",
+      "count": 1,
+      "shape": "4 hexes in a straight row",
+      "source": "A page 4 and B",
+      "passes_agree": true,
+      "reverse_side": "NOT VERIFIED",
+      "hexes": [
+        {
+          "q": 0,
+          "r": 0,
+          "terrain": "water",
+          "cost": 1,
+          "cave": false,
+          "skull": false,
+          "arrow": "W"
+        },
+        {
+          "q": 1,
+          "r": 0,
+          "terrain": "water",
+          "cost": 1,
+          "cave": false,
+          "skull": false,
+          "arrow": "W"
+        },
+        {
+          "q": 2,
+          "r": 0,
+          "terrain": "water",
+          "cost": 1,
+          "cave": false,
+          "skull": false,
+          "arrow": "W"
+        },
+        {
+          "q": 3,
+          "r": 0,
+          "terrain": "water",
+          "cost": 1,
+          "cave": false,
+          "skull": false,
+          "arrow": "W"
+        }
+      ]
+    },
+    {
+      "id": "river_c",
+      "name_pl": "płytka rwącego nurtu",
+      "name_en_secondary": "river",
+      "count": 1,
+      "shape": "4 hexes in a straight row",
+      "source": "A page 4 and B",
+      "passes_agree": true,
+      "reverse_side": "NOT VERIFIED",
+      "hexes": [
+        {
+          "q": 0,
+          "r": 0,
+          "terrain": "water",
+          "cost": 1,
+          "cave": false,
+          "skull": true,
+          "arrow": "W"
+        },
+        {
+          "q": 1,
+          "r": 0,
+          "terrain": "water",
+          "cost": 1,
+          "cave": false,
+          "skull": true,
+          "arrow": "W"
+        },
+        {
+          "q": 2,
+          "r": 0,
+          "terrain": "water",
+          "cost": 1,
+          "cave": false,
+          "skull": true,
+          "arrow": "W"
+        },
+        {
+          "q": 3,
+          "r": 0,
+          "terrain": "water",
+          "cost": 1,
+          "cave": false,
+          "skull": true,
+          "arrow": "W"
+        }
+      ]
+    },
+    {
+      "id": "lake_a",
+      "name_pl": "płytka rwącego nurtu",
+      "name_en_secondary": "lake",
+      "count": 2,
+      "shape": "3 hexes in a triangle, one on top and two below",
+      "source": "A page 4 and B",
+      "passes_agree": true,
+      "reverse_side": "NOT VERIFIED",
+      "note": "Two of the three lake pieces show this face. No arrows.",
+      "hexes": [
+        {
+          "q": 0,
+          "r": 0,
+          "terrain": "water",
+          "cost": 1,
+          "cave": false,
+          "skull": false
+        },
+        {
+          "q": -1,
+          "r": 1,
+          "terrain": "water",
+          "cost": 1,
+          "cave": false,
+          "skull": false
+        },
+        {
+          "q": 0,
+          "r": 1,
+          "terrain": "water",
+          "cost": 1,
+          "cave": false,
+          "skull": false
+        }
+      ]
+    },
+    {
+      "id": "lake_skulls",
+      "name_pl": "płytka rwącego nurtu",
+      "name_en_secondary": "lake",
+      "count": 1,
+      "shape": "3 hexes in a triangle, one on top and two below",
+      "source": "A page 4 and B",
+      "passes_agree": true,
+      "reverse_side": "NOT VERIFIED",
+      "note": "No arrows.",
+      "hexes": [
+        {
+          "q": 0,
+          "r": 0,
+          "terrain": "water",
+          "cost": 1,
+          "cave": false,
+          "skull": true
+        },
+        {
+          "q": -1,
+          "r": 1,
+          "terrain": "water",
+          "cost": 1,
+          "cave": false,
+          "skull": true
+        },
+        {
+          "q": 0,
+          "r": 1,
+          "terrain": "water",
+          "cost": 1,
+          "cave": false,
+          "skull": true
+        }
+      ]
+    },
+    {
+      "id": "whirlpool",
+      "name_pl": "płytka rwącego nurtu",
+      "name_en_secondary": "water vortex / whirlpool",
+      "count": 1,
+      "shape": "7 hexes, one centre and six around it",
+      "source": "A page 4 (crop sources/muisca/pass2/p4-whirlpool-zoom.png) and B",
+      "passes_agree": "terrain, costs and skulls: yes. Arrows: read in pass 2 only.",
+      "reverse_side": "NOT VERIFIED. A forum post (https://boardgamegeek.com/thread/3202591) mentions a side with a 3-paddle space in the middle and says the rulebook shows only the side with the mountain hex.",
+      "note": "The picture shows this piece flat-top. In the picture five arrows point down-left and the upper-right hex points straight down, because down-left of it is the mountain. After turning 30 degrees clockwise that is W for five hexes and SW for the hex east of the mountain. The water flows past the rock from east to west, it does not circle. Arrow reading is a single pass at 4x zoom of a 150 ppi image: treat as NOT VERIFIED until checked on a physical tile.",
+      "hexes": [
+        {
+          "q": 0,
+          "r": 0,
+          "terrain": "mountain",
+          "cost": 0,
+          "cave": false,
+          "skull": false
+        },
+        {
+          "q": 1,
+          "r": -1,
+          "terrain": "water",
+          "cost": 1,
+          "cave": false,
+          "skull": false,
+          "arrow": "W"
+        },
+        {
+          "q": 1,
+          "r": 0,
+          "terrain": "water",
+          "cost": 2,
+          "cave": false,
+          "skull": true,
+          "arrow": "SW"
+        },
+        {
+          "q": 0,
+          "r": 1,
+          "terrain": "water",
+          "cost": 1,
+          "cave": false,
+          "skull": false,
+          "arrow": "W"
+        },
+        {
+          "q": -1,
+          "r": 1,
+          "terrain": "water",
+          "cost": 2,
+          "cave": false,
+          "skull": true,
+          "arrow": "W"
+        },
+        {
+          "q": -1,
+          "r": 0,
+          "terrain": "water",
+          "cost": 1,
+          "cave": false,
+          "skull": false,
+          "arrow": "W"
+        },
+        {
+          "q": 0,
+          "r": -1,
+          "terrain": "water",
+          "cost": 2,
+          "cave": false,
+          "skull": true,
+          "arrow": "W"
+        }
+      ]
+    },
+    {
+      "id": "swamp_small_1",
+      "name_pl": "płytka mokradeł",
+      "name_en_secondary": "swamp tile",
+      "count": 1,
+      "shape": "7 hexes, one centre and six around it",
+      "source": "A page 5 and B",
+      "passes_agree": true,
+      "reverse_side": "NOT VERIFIED",
+      "hexes": [
+        {
+          "q": 0,
+          "r": 0,
+          "terrain": "swamp",
+          "cost": 1,
+          "cave": false,
+          "skull": false
+        },
+        {
+          "q": 0,
+          "r": -1,
+          "terrain": "swamp",
+          "cost": 1,
+          "cave": false,
+          "skull": false
+        },
+        {
+          "q": 1,
+          "r": -1,
+          "terrain": "swamp",
+          "cost": 1,
+          "cave": false,
+          "skull": false
+        },
+        {
+          "q": -1,
+          "r": 0,
+          "terrain": "swamp",
+          "cost": 1,
+          "cave": false,
+          "skull": false
+        },
+        {
+          "q": 1,
+          "r": 0,
+          "terrain": "swamp",
+          "cost": 1,
+          "cave": false,
+          "skull": false
+        },
+        {
+          "q": -1,
+          "r": 1,
+          "terrain": "swamp",
+          "cost": 1,
+          "cave": false,
+          "skull": false
+        },
+        {
+          "q": 0,
+          "r": 1,
+          "terrain": "swamp",
+          "cost": 1,
+          "cave": false,
+          "skull": false
+        }
+      ]
+    },
+    {
+      "id": "swamp_small_2",
+      "name_pl": "płytka mokradeł",
+      "name_en_secondary": "swamp tile",
+      "count": 1,
+      "shape": "7 hexes, one centre and six around it",
+      "source": "A page 5 and B",
+      "passes_agree": true,
+      "reverse_side": "NOT VERIFIED",
+      "hexes": [
+        {
+          "q": 0,
+          "r": 0,
+          "terrain": "swamp",
+          "cost": 1,
+          "cave": false,
+          "skull": true
+        },
+        {
+          "q": 0,
+          "r": -1,
+          "terrain": "swamp",
+          "cost": 1,
+          "cave": false,
+          "skull": true
+        },
+        {
+          "q": 1,
+          "r": -1,
+          "terrain": "swamp",
+          "cost": 3,
+          "cave": false,
+          "skull": false
+        },
+        {
+          "q": -1,
+          "r": 0,
+          "terrain": "swamp",
+          "cost": 3,
+          "cave": false,
+          "skull": false
+        },
+        {
+          "q": 1,
+          "r": 0,
+          "terrain": "swamp",
+          "cost": 2,
+          "cave": false,
+          "skull": false
+        },
+        {
+          "q": -1,
+          "r": 1,
+          "terrain": "swamp",
+          "cost": 1,
+          "cave": false,
+          "skull": true
+        },
+        {
+          "q": 0,
+          "r": 1,
+          "terrain": "swamp",
+          "cost": 2,
+          "cave": false,
+          "skull": false
+        }
+      ]
+    },
+    {
+      "id": "swamp_strip",
+      "name_pl": "płytka mokradeł",
+      "name_en_secondary": "swamp terrain strip",
+      "count": 1,
+      "shape": "13 hexes in rows of 4, 5, 4",
+      "source": "A page 5 and B",
+      "passes_agree": true,
+      "reverse_side": "NOT VERIFIED",
+      "hexes": [
+        {
+          "q": -1,
+          "r": -1,
+          "terrain": "swamp",
+          "cost": 3,
+          "cave": false,
+          "skull": false
+        },
+        {
+          "q": 0,
+          "r": -1,
+          "terrain": "swamp",
+          "cost": 3,
+          "cave": false,
+          "skull": false
+        },
+        {
+          "q": 1,
+          "r": -1,
+          "terrain": "swamp",
+          "cost": 3,
+          "cave": false,
+          "skull": false
+        },
+        {
+          "q": 2,
+          "r": -1,
+          "terrain": "swamp",
+          "cost": 1,
+          "cave": false,
+          "skull": false
+        },
+        {
+          "q": -2,
+          "r": 0,
+          "terrain": "swamp",
+          "cost": 3,
+          "cave": false,
+          "skull": false
+        },
+        {
+          "q": -1,
+          "r": 0,
+          "terrain": "swamp",
+          "cost": 1,
+          "cave": false,
+          "skull": false
+        },
+        {
+          "q": 0,
+          "r": 0,
+          "terrain": "swamp",
+          "cost": 1,
+          "cave": false,
+          "skull": false
+        },
+        {
+          "q": 1,
+          "r": 0,
+          "terrain": "swamp",
+          "cost": 1,
+          "cave": false,
+          "skull": false
+        },
+        {
+          "q": 2,
+          "r": 0,
+          "terrain": "swamp",
+          "cost": 2,
+          "cave": false,
+          "skull": false
+        },
+        {
+          "q": -2,
+          "r": 1,
+          "terrain": "swamp",
+          "cost": 1,
+          "cave": false,
+          "skull": false
+        },
+        {
+          "q": -1,
+          "r": 1,
+          "terrain": "swamp",
+          "cost": 2,
+          "cave": false,
+          "skull": false
+        },
+        {
+          "q": 0,
+          "r": 1,
+          "terrain": "swamp",
+          "cost": 3,
+          "cave": false,
+          "skull": false
+        },
+        {
+          "q": 1,
+          "r": 1,
+          "terrain": "swamp",
+          "cost": 4,
+          "cave": false,
+          "skull": false
+        }
+      ]
+    },
+    {
+      "id": "shrine_yellow",
+      "name_pl": "płytka świątyni (żółta)",
+      "name_en": "shrine (yellow, coins)",
+      "count": 1,
+      "shape": "3 hexes in a triangle, one on top and two below. The shrine symbol (remove 1 card) sits on the corner the three hexes share. It is not a space.",
+      "source": "A page 5 and B. The English rulebook excerpt https://boardgamegeek.com/image/8874369 shows the same face.",
+      "passes_agree": true,
+      "reverse_side": "NOT VERIFIED",
+      "hexes": [
+        {
+          "q": 0,
+          "r": 0,
+          "terrain": "village",
+          "cost": 1,
+          "cave": false,
+          "skull": false,
+          "shrine": "yellow"
+        },
+        {
+          "q": -1,
+          "r": 1,
+          "terrain": "village",
+          "cost": 1,
+          "cave": false,
+          "skull": false,
+          "shrine": "yellow"
+        },
+        {
+          "q": 0,
+          "r": 1,
+          "terrain": "village",
+          "cost": 1,
+          "cave": false,
+          "skull": false,
+          "shrine": "yellow"
+        }
+      ]
+    },
+    {
+      "id": "shrine_green",
+      "name_pl": "płytka świątyni (zielona)",
+      "name_en": "shrine (green, machetes)",
+      "count": 1,
+      "shape": "3 hexes in a triangle, shrine symbol on the shared corner",
+      "source": "A page 5 and B",
+      "passes_agree": true,
+      "reverse_side": "NOT VERIFIED",
+      "hexes": [
+        {
+          "q": 0,
+          "r": 0,
+          "terrain": "jungle",
+          "cost": 1,
+          "cave": false,
+          "skull": false,
+          "shrine": "green"
+        },
+        {
+          "q": -1,
+          "r": 1,
+          "terrain": "jungle",
+          "cost": 1,
+          "cave": false,
+          "skull": false,
+          "shrine": "green"
+        },
+        {
+          "q": 0,
+          "r": 1,
+          "terrain": "jungle",
+          "cost": 1,
+          "cave": false,
+          "skull": false,
+          "shrine": "green"
+        }
+      ]
+    },
+    {
+      "id": "shrine_blue",
+      "name_pl": "płytka świątyni (niebieska)",
+      "name_en": "shrine (blue, paddles)",
+      "count": 1,
+      "shape": "3 hexes in a triangle, shrine symbol on the shared corner",
+      "source": "A page 5 and B",
+      "passes_agree": true,
+      "reverse_side": "NOT VERIFIED",
+      "hexes": [
+        {
+          "q": 0,
+          "r": 0,
+          "terrain": "water",
+          "cost": 1,
+          "cave": false,
+          "skull": false,
+          "shrine": "blue"
+        },
+        {
+          "q": -1,
+          "r": 1,
+          "terrain": "water",
+          "cost": 1,
+          "cave": false,
+          "skull": false,
+          "shrine": "blue"
+        },
+        {
+          "q": 0,
+          "r": 1,
+          "terrain": "water",
+          "cost": 1,
+          "cave": false,
+          "skull": false,
+          "shrine": "blue"
+        }
+      ]
+    },
+    {
+      "id": "shrine_purple_face_1",
+      "name_pl": "płytka świątyni (fioletowa)",
+      "name_en": "shrine (purple, action cards)",
+      "count": 1,
+      "shape": "3 hexes in a triangle, shrine symbol on the shared corner",
+      "source": "A page 5 (component picture) and B",
+      "passes_agree": true,
+      "hexes": [
+        {
+          "q": 0,
+          "r": 0,
+          "terrain": "rubble",
+          "cost": 1,
+          "cave": false,
+          "skull": false,
+          "shrine": "purple"
+        },
+        {
+          "q": -1,
+          "r": 1,
+          "terrain": "rubble",
+          "cost": 1,
+          "cave": false,
+          "skull": false,
+          "shrine": "purple"
+        },
+        {
+          "q": 0,
+          "r": 1,
+          "terrain": "rubble",
+          "cost": 1,
+          "cave": false,
+          "skull": false,
+          "shrine": "purple"
+        }
+      ]
+    }
+  ],
+  "seen_only_in_examples": [
+    {
+      "id": "shrine_purple_face_2",
+      "what": "A second purple shrine face, drawn in the rulebook example on page 6. The example text also speaks of a shrine space that needs 3 cards discarded. Taken to be the reverse of the purple shrine: that it is the reverse is an inference, NOT VERIFIED on a physical tile.",
+      "source": "A page 6 (crop sources/muisca/crops/p6-shrine-example.png), viewed twice",
+      "hexes": [
+        {
+          "q": 0,
+          "r": 0,
+          "terrain": "rubble",
+          "cost": 1,
+          "cave": false,
+          "skull": false,
+          "shrine": "purple"
+        },
+        {
+          "q": -1,
+          "r": 1,
+          "terrain": "rubble",
+          "cost": 3,
+          "cave": false,
+          "skull": false,
+          "shrine": "purple"
+        },
+        {
+          "q": 0,
+          "r": 1,
+          "terrain": "rubble",
+          "cost": 2,
+          "cave": false,
+          "skull": false,
+          "shrine": "purple"
+        }
+      ]
+    },
+    {
+      "id": "river_face_in_example",
+      "what": "A river face that is not in the component picture, drawn in the rulebook example on page 4. Probably the reverse of one of the three rivers. Which one is NOT VERIFIED. Single pass.",
+      "source": "A page 4 (crop sources/muisca/pass2/p4-example-river-zoom.png)",
+      "hexes": [
+        {
+          "q": 0,
+          "r": 0,
+          "terrain": "water",
+          "cost": 1,
+          "cave": false,
+          "skull": true,
+          "arrow": "SW"
+        },
+        {
+          "q": 1,
+          "r": 0,
+          "terrain": "water",
+          "cost": 1,
+          "cave": false,
+          "skull": false,
+          "arrow": "W"
+        },
+        {
+          "q": 2,
+          "r": 0,
+          "terrain": "water",
+          "cost": 3,
+          "cave": false,
+          "skull": true,
+          "arrow": "W"
+        },
+        {
+          "q": 3,
+          "r": 0,
+          "terrain": "water",
+          "cost": 1,
+          "cave": false,
+          "skull": false,
+          "arrow": "W"
+        }
+      ]
+    }
+  ],
+  "seen_in_user_photo": [
+    {
+      "id": "whirlpool_reverse",
+      "what": "Whirlpool face with no mountain: a water 3 space in the middle and six water 1 spaces around it, each with a white arrow, no skulls. Matches the forum's 'vortex with the 3-paddle space in the middle' (https://boardgamegeek.com/thread/3202591).",
+      "source": "C",
+      "centre": {
+        "terrain": "water",
+        "cost": 3,
+        "skull": false,
+        "arrow": false
+      },
+      "ring": [
+        {
+          "terrain": "water",
+          "cost": 1,
+          "skull": false,
+          "arrow": true
+        },
+        {
+          "terrain": "water",
+          "cost": 1,
+          "skull": false,
+          "arrow": true
+        },
+        {
+          "terrain": "water",
+          "cost": 1,
+          "skull": false,
+          "arrow": true
+        },
+        {
+          "terrain": "water",
+          "cost": 1,
+          "skull": false,
+          "arrow": true
+        },
+        {
+          "terrain": "water",
+          "cost": 1,
+          "skull": false,
+          "arrow": true
+        },
+        {
+          "terrain": "water",
+          "cost": 1,
+          "skull": false,
+          "arrow": true
+        }
+      ],
+      "arrow_directions": "NOT VERIFIED (photo angle)",
+      "pairs_with": "NOT VERIFIED; presumably the back of the whirlpool, the only 7-space water piece"
+    },
+    {
+      "id": "lake_face_3_1_2",
+      "what": "Lake face not in the component picture: three water spaces in a triangle, no skulls, no arrows.",
+      "source": "C",
+      "spaces_clockwise_as_photographed": [
+        {
+          "terrain": "water",
+          "cost": 3
+        },
+        {
+          "terrain": "water",
+          "cost": 1
+        },
+        {
+          "terrain": "water",
+          "cost": 2
+        }
+      ],
+      "pairs_with": "NOT VERIFIED"
+    },
+    {
+      "id": "lake_face_skull_arrows",
+      "what": "Lake face not in the component picture: three water spaces in a triangle.",
+      "source": "C",
+      "spaces_as_photographed": [
+        {
+          "terrain": "water",
+          "cost": 2,
+          "skull": true,
+          "arrow": true
+        },
+        {
+          "terrain": "water",
+          "cost": 1,
+          "skull": false,
+          "arrow": true
+        },
+        {
+          "terrain": "water",
+          "cost": 2,
+          "skull": true,
+          "arrow": true
+        }
+      ],
+      "arrow_directions": "NOT VERIFIED (photo angle)",
+      "pairs_with": "NOT VERIFIED"
+    },
+    {
+      "id": "swamp7_face_no_skulls",
+      "what": "Part of a 7-space swamp face without skulls. Five spaces readable, crocodiles 1, 2, 1, 1, 3. May be the reverse of swamp tile 2. Unsure.",
+      "source": "C",
+      "readable_crocodiles": [
+        1,
+        2,
+        1,
+        1,
+        3
+      ],
+      "pairs_with": "NOT VERIFIED"
+    }
+  ],
+  "not_verified": [
+    "Which front pairs with which reverse face. Only the whirlpool reverse is identified by its shape.",
+    "Reverse faces of the skull strip, mountain passes, swamp strip and the yellow, green and blue shrines: not seen.",
+    "Arrow directions on the reverse faces in seen_in_user_photo (photo angle).",
+    "Whirlpool front arrow directions (single zoomed reading).",
+    "Whether any piece has a cave hex: none seen on the faces read.",
+    "Rivers: the photo (source C) shows the same faces as the fronts; whether rivers have a different back is NOT VERIFIED."
+  ]
+}

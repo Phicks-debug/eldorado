@@ -1,0 +1,9 @@
+name = "eldorado"
+defaultTargets = ["Eldorado", "eldorado-check"]
+
+[[lean_lib]]
+name = "Eldorado"
+
+[[lean_exe]]
+name = "eldorado-check"
+root = "Main"

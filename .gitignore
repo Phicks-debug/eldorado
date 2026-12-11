@@ -1,0 +1,25 @@
+# Dependencies and caches
+node_modules/
+.lake/
+lean/build/
+tools/train/.venv/
+__pycache__/
+
+# Local data: game saves, training output, logs
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+checkpoints/
+*.log
+*.pt
+
+# Large or generated files
+*.zip
+*.pdf
+*.bin
+
+# Local agent and editor settings
+.claude/
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,226 @@
+{
+  "expansion": "The Quest for El Dorado: Dragons, Treasures & Mysteries (Polish edition: Wyprawa do El Dorado, dodatek III: Smoki)",
+  "status": "COMPLETE for the 9 valley tiles (Polish: płytki mgły, mist tiles). Every space of every tile was read from one clear photo of all nine tiles face up. Four tiles are confirmed by a second photo.",
+  "coordinate_system": {
+    "hex_orientation": "pointy-top (a hex has a corner at the top), the same as research/base-tiles.json",
+    "axes": "axial (q, r). q increases to the east (right). r increases to the south-east (down-right).",
+    "neighbours": {
+      "E": [
+        1,
+        0
+      ],
+      "W": [
+        -1,
+        0
+      ],
+      "SE": [
+        0,
+        1
+      ],
+      "NW": [
+        0,
+        -1
+      ],
+      "NE": [
+        1,
+        -1
+      ],
+      "SW": [
+        -1,
+        1
+      ]
+    },
+    "reference_orientation": "As laid out in photo A: every tile turned so the owl space is the SW space (-1, 1). In play the tile is turned so the owl space touches the piece that revealed it (dragons.md 4.3).",
+    "origin": "(0,0) is the centre space of the 7-space tile.",
+    "rotation": "rotation_cw = k means k steps of 60 degrees clockwise on screen. One step maps (q, r) to (-r, q+r), as in research/base-tiles.json.",
+    "terrain_names": "Same names and cost meaning as research/base-tiles.json: jungle, water, village = symbols needed; rubble = cards to discard; basecamp = cards to remove from the game; mountain = impassable, cost null.",
+    "extra_markers": {
+      "owl": "true on the space with the little owl icon. Each tile has exactly one owl, always on an outer space, never the centre."
+    }
+  },
+  "sources": {
+    "A": "https://boardgamegeek.com/image/7767014 (user dirkdebeule, 2023-10-02, caption 'Mysteries Tiles'), saved as research/sources/dragons/bgg-images/pic7767014.jpg",
+    "NK": "Nasza Księgarnia component picture https://boardgamegeek.com/image/7377308 (saved bgg-images/pic7377308.jpg). It shows three faces with one space hidden each; read in the earlier pass (2026-12-08).",
+    "SAKSI": "https://boardgamegeek.com/image/8586552 (user saksi, 2024-12-11, 'Mist tile reveals wet suprise'), saved bgg-images/pic8586552.jpg",
+    "SJONNIE": "https://boardgamegeek.com/image/7798530 (user sjonnie, 2023-10-18, 'misty mysteries'), saved bgg-images/pic7798530.jpg",
+    "BACK": "The other side of every tile is plain mist art with no symbols, no owl and no number: https://boardgamegeek.com/image/7798530 (eight tiles, seven mist side up) and https://boardgamegeek.com/image/7502668 (Polish box, mist tiles on the map)."
+  },
+  "pass_notes": "Read 2026-12-09. Each tile was cropped from the 4032x3024 original of photo A and read space by space; the rubble counts of valley_2 were read again on a tighter crop. Symbols counted: machetes (jungle), paddles (water), coins (village), card icons with an up arrow (rubble), one card with a red X on red ground (basecamp). The tile ids 1 to 9 are the reading order of photo A (rows top to bottom, left to right); the game prints no numbers on the tiles.",
+  "valley_tiles_total": 9,
+  "valley_tile_shape": "7 spaces: one centre and six around it. One side is mist (face-down side), the other is terrain. No tile is double-sided terrain.",
+  "tiles": [
+    {
+      "id": "valley_1",
+      "sources": [
+        "A",
+        "NK"
+      ],
+      "evidence_crop": "research/sources/dragons/crops/valley-1.jpg",
+      "confidence": "two independent photos agree",
+      "note": "Same tile as face A of the earlier pass (NK picture pic7377308), which hid the W space. Rotation matches with 0 steps.",
+      "hexes": [
+        {"q": 0, "r": 0, "terrain": "village", "cost": 3, "cave": false, "owl": false},
+        {"q": 0, "r": -1, "terrain": "jungle", "cost": 1, "cave": false, "owl": false},
+        {"q": 1, "r": -1, "terrain": "jungle", "cost": 1, "cave": false, "owl": false},
+        {"q": 1, "r": 0, "terrain": "basecamp", "cost": 1, "cave": false, "owl": false},
+        {"q": 0, "r": 1, "terrain": "village", "cost": 2, "cave": false, "owl": false},
+        {"q": -1, "r": 1, "terrain": "jungle", "cost": 1, "cave": false, "owl": true},
+        {"q": -1, "r": 0, "terrain": "jungle", "cost": 1, "cave": false, "owl": false}
+      ]
+    },
+    {
+      "id": "valley_2",
+      "sources": [
+        "A",
+        "NK"
+      ],
+      "evidence_crop": "research/sources/dragons/crops/valley-2.jpg",
+      "confidence": "two independent photos agree",
+      "note": "Same tile as face B of the earlier pass, turned one step (60 degrees). Face B's hidden rubble count is 2 (the NW space here).",
+      "hexes": [
+        {"q": 0, "r": 0, "terrain": "rubble", "cost": 3, "cave": false, "owl": false},
+        {"q": 0, "r": -1, "terrain": "rubble", "cost": 2, "cave": false, "owl": false},
+        {"q": 1, "r": -1, "terrain": "jungle", "cost": 3, "cave": false, "owl": false},
+        {"q": 1, "r": 0, "terrain": "rubble", "cost": 2, "cave": false, "owl": false},
+        {"q": 0, "r": 1, "terrain": "village", "cost": 3, "cave": false, "owl": false},
+        {"q": -1, "r": 1, "terrain": "jungle", "cost": 1, "cave": false, "owl": true},
+        {"q": -1, "r": 0, "terrain": "jungle", "cost": 1, "cave": false, "owl": false}
+      ]
+    },
+    {
+      "id": "valley_3",
+      "sources": [
+        "A",
+        "SAKSI"
+      ],
+      "evidence_crop": "research/sources/dragons/crops/valley-3.jpg",
+      "confidence": "two independent photos agree",
+      "note": "Second photo: the tile revealed in play, turned, in https://boardgamegeek.com/image/8586552 (user saksi). Same spaces.",
+      "hexes": [
+        {"q": 0, "r": 0, "terrain": "village", "cost": 2, "cave": false, "owl": false},
+        {"q": 0, "r": -1, "terrain": "water", "cost": 1, "cave": false, "owl": false},
+        {"q": 1, "r": -1, "terrain": "water", "cost": 1, "cave": false, "owl": false},
+        {"q": 1, "r": 0, "terrain": "water", "cost": 3, "cave": false, "owl": false},
+        {"q": 0, "r": 1, "terrain": "village", "cost": 2, "cave": false, "owl": false},
+        {"q": -1, "r": 1, "terrain": "water", "cost": 1, "cave": false, "owl": true},
+        {"q": -1, "r": 0, "terrain": "water", "cost": 1, "cave": false, "owl": false}
+      ]
+    },
+    {
+      "id": "valley_4",
+      "sources": [
+        "A"
+      ],
+      "evidence_crop": "research/sources/dragons/crops/valley-4.jpg",
+      "confidence": "one clear photo, read at full resolution (4032x3024)",
+      "note": "One photo only.",
+      "hexes": [
+        {"q": 0, "r": 0, "terrain": "jungle", "cost": 3, "cave": false, "owl": false},
+        {"q": 0, "r": -1, "terrain": "village", "cost": 2, "cave": false, "owl": false},
+        {"q": 1, "r": -1, "terrain": "village", "cost": 1, "cave": false, "owl": false},
+        {"q": 1, "r": 0, "terrain": "water", "cost": 1, "cave": false, "owl": false},
+        {"q": 0, "r": 1, "terrain": "water", "cost": 1, "cave": false, "owl": false},
+        {"q": -1, "r": 1, "terrain": "village", "cost": 1, "cave": false, "owl": true},
+        {"q": -1, "r": 0, "terrain": "village", "cost": 2, "cave": false, "owl": false}
+      ]
+    },
+    {
+      "id": "valley_5",
+      "sources": [
+        "A"
+      ],
+      "evidence_crop": "research/sources/dragons/crops/valley-5.jpg",
+      "confidence": "one clear photo, read at full resolution (4032x3024)",
+      "note": "One photo only.",
+      "hexes": [
+        {"q": 0, "r": 0, "terrain": "jungle", "cost": 3, "cave": false, "owl": false},
+        {"q": 0, "r": -1, "terrain": "jungle", "cost": 1, "cave": false, "owl": false},
+        {"q": 1, "r": -1, "terrain": "jungle", "cost": 1, "cave": false, "owl": false},
+        {"q": 1, "r": 0, "terrain": "water", "cost": 2, "cave": false, "owl": false},
+        {"q": 0, "r": 1, "terrain": "jungle", "cost": 3, "cave": false, "owl": false},
+        {"q": -1, "r": 1, "terrain": "jungle", "cost": 1, "cave": false, "owl": true},
+        {"q": -1, "r": 0, "terrain": "jungle", "cost": 1, "cave": false, "owl": false}
+      ]
+    },
+    {
+      "id": "valley_6",
+      "sources": [
+        "A"
+      ],
+      "evidence_crop": "research/sources/dragons/crops/valley-6.jpg",
+      "confidence": "one clear photo, read at full resolution (4032x3024)",
+      "note": "One photo only.",
+      "hexes": [
+        {"q": 0, "r": 0, "terrain": "mountain", "cost": null, "cave": false, "owl": false},
+        {"q": 0, "r": -1, "terrain": "village", "cost": 1, "cave": false, "owl": false},
+        {"q": 1, "r": -1, "terrain": "village", "cost": 1, "cave": false, "owl": false},
+        {"q": 1, "r": 0, "terrain": "village", "cost": 3, "cave": false, "owl": false},
+        {"q": 0, "r": 1, "terrain": "jungle", "cost": 3, "cave": false, "owl": false},
+        {"q": -1, "r": 1, "terrain": "village", "cost": 1, "cave": false, "owl": true},
+        {"q": -1, "r": 0, "terrain": "village", "cost": 1, "cave": false, "owl": false}
+      ]
+    },
+    {
+      "id": "valley_7",
+      "sources": [
+        "A"
+      ],
+      "evidence_crop": "research/sources/dragons/crops/valley-7.jpg",
+      "confidence": "one clear photo, read at full resolution (4032x3024)",
+      "note": "One photo only.",
+      "hexes": [
+        {"q": 0, "r": 0, "terrain": "water", "cost": 1, "cave": false, "owl": false},
+        {"q": 0, "r": -1, "terrain": "mountain", "cost": null, "cave": false, "owl": false},
+        {"q": 1, "r": -1, "terrain": "water", "cost": 1, "cave": false, "owl": false},
+        {"q": 1, "r": 0, "terrain": "jungle", "cost": 2, "cave": false, "owl": false},
+        {"q": 0, "r": 1, "terrain": "jungle", "cost": 3, "cave": false, "owl": false},
+        {"q": -1, "r": 1, "terrain": "village", "cost": 1, "cave": false, "owl": true},
+        {"q": -1, "r": 0, "terrain": "village", "cost": 3, "cave": false, "owl": false}
+      ]
+    },
+    {
+      "id": "valley_8",
+      "sources": [
+        "A",
+        "NK"
+      ],
+      "evidence_crop": "research/sources/dragons/crops/valley-8.jpg",
+      "confidence": "two independent photos agree",
+      "note": "Same tile as face C of the earlier pass, turned one step (60 degrees).",
+      "hexes": [
+        {"q": 0, "r": 0, "terrain": "mountain", "cost": null, "cave": false, "owl": false},
+        {"q": 0, "r": -1, "terrain": "mountain", "cost": null, "cave": false, "owl": false},
+        {"q": 1, "r": -1, "terrain": "water", "cost": 1, "cave": false, "owl": false},
+        {"q": 1, "r": 0, "terrain": "water", "cost": 1, "cave": false, "owl": false},
+        {"q": 0, "r": 1, "terrain": "water", "cost": 1, "cave": false, "owl": false},
+        {"q": -1, "r": 1, "terrain": "jungle", "cost": 2, "cave": false, "owl": true},
+        {"q": -1, "r": 0, "terrain": "jungle", "cost": 2, "cave": false, "owl": false}
+      ]
+    },
+    {
+      "id": "valley_9",
+      "sources": [
+        "A",
+        "SJONNIE"
+      ],
+      "evidence_crop": "research/sources/dragons/crops/valley-9.jpg",
+      "confidence": "two independent photos agree",
+      "note": "Second photo: https://boardgamegeek.com/image/7798530 (user sjonnie), same orientation, same spaces.",
+      "hexes": [
+        {"q": 0, "r": 0, "terrain": "water", "cost": 1, "cave": false, "owl": false},
+        {"q": 0, "r": -1, "terrain": "village", "cost": 3, "cave": false, "owl": false},
+        {"q": 1, "r": -1, "terrain": "mountain", "cost": null, "cave": false, "owl": false},
+        {"q": 1, "r": 0, "terrain": "water", "cost": 1, "cave": false, "owl": false},
+        {"q": 0, "r": 1, "terrain": "mountain", "cost": null, "cave": false, "owl": false},
+        {"q": -1, "r": 1, "terrain": "water", "cost": 1, "cave": false, "owl": true},
+        {"q": -1, "r": 0, "terrain": "mountain", "cost": null, "cave": false, "owl": false}
+      ]
+    }
+  ],
+  "counts_check": "63 spaces in all: jungle 19, village 17, water 16, mountain 7, rubble 3, basecamp 1. Computed from the list above.",
+  "not_verified": [
+    "Whether any printing (Dutch, Hungarian, Russian, Thai, Meeple, Nordic) differs from the photographed tiles. Photo A's uploader writes 'I own the Dutch version' (https://boardgamegeek.com/thread/3197826), so photo A is most likely the 999 Games print; the NK picture is the Polish print; the SAKSI photo shows the Lautapelit English cards. The spaces agree wherever two of them show the same tile.",
+    "No valley tile shows a cave, demon, skull or other marker besides the owl. Checked on all nine in photo A."
+  ],
+  "other_pieces_without_hex_data": "This expansion has no other terrain pieces. Dragons, treasure tokens and cave tokens are listed in dragons.md."
+}
