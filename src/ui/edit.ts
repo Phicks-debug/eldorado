@@ -1,4 +1,4 @@
-// The changes the map editor makes to a map: put a piece anywhere, move it, turn it, flip it or take it off.
+// The changes the map editor makes to a map: put a piece anywhere free, move it, turn it, flip it or take it off.
 // Every change returns a new map and leaves the old one alone, so the maps screen can show a change before it is made.
 import { DIRS, key, rotate, toPixel } from "../engine/hex.ts";
 import type { Axial } from "../engine/hex.ts";
@@ -110,9 +110,9 @@ export function pivot(tile: string): Axial {
   return { q: hexes[best].q, r: hexes[best].r };
 }
 
-// Puts a terrain piece on the map, or moves it when it is on the map already. It may go anywhere it touches
-// another piece and covers none. What lies on a moved piece moves with it. With `follow`, El Dorado goes to a
-// corner of a newly added piece.
+// Puts a terrain piece on the map, or moves it when it is on the map already. It may go anywhere it covers no
+// other piece, also away from the rest. What lies on a moved piece moves with it. With `follow`, El Dorado goes
+// to a corner of a newly added piece.
 export function putPiece(map: MapDef, tile: string, to: Turned, follow: boolean): Edit {
   const next = copy(map);
   const at = next.placements.findIndex(
@@ -128,10 +128,6 @@ export function putPiece(map: MapDef, tile: string, to: Turned, follow: boolean)
   const own = placeHexes(placement, index);
   if (own.some((hex) => taken.has(key(hex.q, hex.r))))
     return { map: null, note: "It covers another piece there." };
-  const touches = own.some((hex) =>
-    DIRS.some(([dq, dr]) => taken.has(key(hex.q + dq, hex.r + dr))),
-  );
-  if (taken.size > 0 && !touches) return { map: null, note: "Put it against another piece." };
   if (old && old.tile === tile) carryAlong(next, at, old, placement);
   next.placements[index] = placement;
 
@@ -366,7 +362,8 @@ function mod(rot: number): number {
 }
 
 // Puts the terrain pieces in route order: the start tile, then every piece by how many pieces lie between it and
-// the start. The blockades and the tavern go by this order, so it must not depend on the order of dropping.
+// the start, and last the pieces that touch none of those. The blockades and the tavern go by this order, so it
+// must not depend on the order of dropping.
 function order(map: MapDef): void {
   if (map.blockadeSpots) return;
   const cells = map.placements.map(

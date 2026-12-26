@@ -168,6 +168,7 @@ async function boot(): Promise<void> {
     const data = new FormData(form);
     const map = pickedMap(form);
     if (!map) return;
+    showTab("play");
     startGame({
       map: map,
       seats: readSeats(form).map((seat) => (seat === "human" ? null : seat)),
@@ -175,7 +176,6 @@ async function boot(): Promise<void> {
       rulings: readRulings(data),
       seed: readNumber(form, "seed", 1, MAX_SEED, 1),
     });
-    showTab("play");
   });
 
   (document.querySelector("#settings-form") as HTMLElement).addEventListener("change", () => {
@@ -235,8 +235,8 @@ async function onSaved(event: Event): Promise<void> {
   const id = target.dataset.value as string;
   if (target.dataset.do === "open") {
     savedGames.close();
-    await openGame(id);
     showTab("play");
+    await openGame(id);
 
     return;
   }

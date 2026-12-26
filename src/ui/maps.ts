@@ -1,4 +1,5 @@
-// The maps screen: browse official and custom maps, build a map piece by piece, generate one, and read its analysis.
+// The maps screen: the map over a tray with the pieces. Open any map, move its pieces freely, build one from the
+// start tile or generate one, and read its balance on the line over the board.
 import { MAX_SEED } from "../engine/game.ts";
 import { key, rotate, toPixel } from "../engine/hex.ts";
 import type { Axial } from "../engine/hex.ts";
@@ -10,7 +11,15 @@ import { SEAT_BOTS, SEAT_GAMES, seatsEven } from "../mapgen/generate.ts";
 import type { BatchSummary } from "../sim/run.ts";
 import type { GeneratedMap, Style } from "../mapgen/generate.ts";
 import { call, esc } from "./api.ts";
-import { boardHtml, boardPoint, hexCenter, pointCell, renderBoard, terrainFill } from "./board.ts";
+import {
+  boardHtml,
+  boardPoint,
+  boardTurn,
+  hexCenter,
+  pointCell,
+  renderBoard,
+  terrainFill,
+} from "./board.ts";
 import type { LayerCell } from "./board.ts";
 import {
   button,
@@ -19,7 +28,6 @@ import {
   details,
   field,
   hover,
-  listButton,
   numberInput,
   readNumber,
   redraw,
@@ -47,14 +55,14 @@ import {
 } from "./edit.ts";
 import type { Edit, Spot } from "./edit.ts";
 import { openNewGame, showTab } from "./main.ts";
-import { allMaps, isSaved, refreshMaps, store } from "./store.ts";
+import { allMaps, isSaved, mapLabel, refreshMaps, store } from "./store.ts";
 
 // Dangers & Muisca pieces the editor can lay on top of a terrain piece.
 const OVERLAYS = Object.values(PIECES)
   .filter((piece) => piece.kind === "overlay" && piece.id !== SKULL_STRIP)
   .map((piece) => piece.id);
 
-// The Pieces palette: every physical piece by module. A two-sided tile is named by the side placed first; F flips it.
+// The pieces in the tray: every physical piece by module. A two-sided tile is named by the side placed first; F flips it.
 const PALETTE: { group: string; pieces: string[] }[] = [
   { group: "Base game", pieces: ["C", "E", "G", "I", "K", "M", "O", "Q"] },
   { group: "Heroes &amp; Hexes", pieces: ["S", "U", "W", TAVERN] },
@@ -62,8 +70,8 @@ const PALETTE: { group: string; pieces: string[] }[] = [
 ];
 // The piece that draws the tavern in the palette.
 const TAVERN_PIECE = "tavern_village";
-// Empty spaces of room around the map while a terrain piece is carried: a large tile is seven spaces across.
-const ROOM = 7;
+// Empty spaces of room around the map when it is fitted, so a piece can be put next to it.
+const ROOM = 3;
 // How far, in screen pixels, a press may move and still be a click.
 const CLICK_SLACK = 4;
 // Colours of the line around the carried piece: it fits, or it does not.
@@ -71,7 +79,7 @@ const FITS = "#fff";
 const MISFIT = "#ff3b30";
 // Map analyses kept by map, so carrying a piece over the same cell twice costs nothing.
 const KEPT_ANALYSES = 300;
-// How far each arrow key moves the selected terrain piece.
+// How far each arrow key moves the selected terrain piece on a board that is not turned.
 const NUDGES: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0],
   ArrowRight: [1, 0],
@@ -164,8 +172,6 @@ let draft: MapDef | null = null;
 // True while the server builds a map. The screen takes no input until the answer is in.
 let generating = false;
 let layer = LAYERS[0];
-// The left column: the map lists, or the pieces to drag onto the map.
-let left: "maps" | "pieces" = "maps";
 let carry: Carry | null = null;
 // The id of the thing selected on the map.
 let picked: string | null = null;
@@ -176,12 +182,13 @@ let press: { id: string; cell: Axial; x: number; y: number } | null = null;
 let pinned = false;
 // Earlier states of the map being edited, oldest first, for Undo.
 let history: string[] = [];
-// What the last edit on the board said, shown under the board.
+// What the last edit on the board said, shown in the bar under the board.
 let notice = "";
 let misfit = false;
 // The last bot test, for the map it ran on.
 let test: { map: string; text: string } | null = null;
 let testing = false;
+// What the last button said, shown in the bar under the board until the next edit.
 let status = "";
 // False when the status line reports something that worked.
 let failed = true;
@@ -191,6 +198,7 @@ export function mountMaps(element: HTMLElement): void {
   root = element;
   root.addEventListener("click", (event) => void onClick(event));
   root.addEventListener("change", onChange);
+  root.addEventListener("input", onName);
   root.addEventListener("pointerdown", onPointerDown);
   document.addEventListener("keydown", onKey);
 }
@@ -217,12 +225,6 @@ async function onClick(event: Event): Promise<void> {
   status = "";
   failed = true;
 
-  if (what === "left") {
-    left = target.dataset.value === "pieces" ? "pieces" : "maps";
-    render();
-
-    return;
-  }
   if (what === "turn" || what === "flip" || what === "remove") return change(what);
   if (what === "back") return undo();
   if (what === "cancel") return stopCarry();
@@ -231,13 +233,7 @@ async function onClick(event: Event): Promise<void> {
 
     return;
   }
-  if (what === "pick") {
-    const map = allMaps().find((entry) => entry.id === target.dataset.value);
-    if (map) {
-      open(map);
-      store.picked = map;
-    }
-  } else if (what === "blank") {
+  if (what === "blank") {
     const start = { tile: "B", q: 0, r: 0, rot: 0 };
     const blank: MapDef = {
       id: `custom-${Date.now()}`,
@@ -246,7 +242,6 @@ async function onClick(event: Event): Promise<void> {
       end: { side: "jungle", q: 0, r: 0, rot: 0 },
     };
     open(putPiece(blank, start.tile, start, false).map ?? blank);
-    left = "pieces";
   } else if (what === "save" && draft) {
     const problems = checkMap(draft);
     if (problems.length > 0) status = problems.join(" ");
@@ -362,6 +357,8 @@ function layerCells(analysis: MapAnalysis | null): Record<string, LayerCell> | n
   );
 }
 
+// A dropdown or a generator field changed. The layer and map dropdowns let go of the focus, so the editor keys
+// work again.
 function onChange(event: Event): void {
   const target = event.target as HTMLInputElement | HTMLSelectElement;
   readGenerator();
@@ -372,16 +369,28 @@ function onChange(event: Event): void {
   }
   if (target.dataset.edit === "layer") {
     layer = LAYERS.find((entry) => entry.value === target.value) ?? LAYERS[0];
+    target.blur();
     render();
 
     return;
   }
-  if (!draft || !target.dataset.edit) return;
+  if (target.dataset.edit !== "map") return;
+  const map = allMaps().find((entry) => entry.id === target.value);
+  if (map) {
+    open(map);
+    store.picked = map;
+  }
+  target.blur();
+  render();
+}
+
+// Keeps the name of the map as it is typed.
+function onName(event: Event): void {
+  const target = event.target as HTMLInputElement;
+  if (!draft || target.dataset.edit !== "name") return;
   status = "";
   failed = true;
-  if (target.dataset.edit !== "name") return;
   draft.name = target.value;
-  root.querySelector(".status")?.replaceChildren();
 }
 
 // Copies the generator form into `generator`.
@@ -404,52 +413,22 @@ function reason(error: unknown): string {
 function render(): void {
   if (!root) return;
   root.inert = generating;
-  const list = (title: string, maps: MapDef[]): string =>
-    `<h3>${title}</h3><div class="list">${
-      maps
-        .map((map) =>
-          listButton(
-            `${esc(map.name)}${map.official && map.difficulty && map.difficulty !== "none printed" ? ` <span class="note">${esc(map.difficulty)}</span>` : ""}${isSaved(map) ? "" : ` <span class="note">not saved</span>`}`,
-            "pick",
-            map.id,
-            draft?.id === map.id,
-          ),
-        )
-        .join("") || `<p class="note">None yet.</p>`
-    }</div>`;
-
-  const { analysis, problem } = draft ? analysisOf(draft) : { analysis: null, problem: "" };
-  const preview = carry?.edit?.map ? analysisOf(carry.edit.map).analysis : null;
+  // A carried piece that fits where the pointer is shows the map as it would be with the piece put down there.
+  const live = carry?.edit?.map ?? null;
+  const shown = live ?? draft;
+  const { analysis, problem } = shown ? analysisOf(shown) : { analysis: null, problem: "" };
+  const before = live && draft ? analysisOf(draft).analysis : null;
 
   redraw(
     root,
-    `<div class="split editor"><div data-scroll="maps"><div class="row">${leftTab("maps", "Maps")}${leftTab("pieces", "Pieces")}</div>` +
-      (left === "pieces"
-        ? renderPalette(draft)
-        : `${list("Official maps", store.official)}${list("Your maps", store.custom)}` +
-          `<h3>Build</h3><div class="row">${button("New empty map", { act: "blank" })}</div>` +
-          `<h3>${hover("Generate", GENERATE_NOTE)}</h3>` +
-          `<div class="row">${field(hover("Style", styleHint()), select(`data-edit="style"`, STYLES, generator.style))}</div>` +
-          details(
-            "generate-advanced",
-            "Advanced",
-            `<div class="row">${field("Seed", numberInput("seed", generator.seed, 0, MAX_SEED))}${field("Tries", numberInput("attempts", generator.attempts, 10, 2000))}</div>` +
-              `<div class="row">${field(hover("Rounds", "Aim for a game of about this many rounds. 0 keeps the style's own length."), numberInput("targetRounds", generator.targetRounds, 0, 30))}</div>`,
-            "legend",
-          ) +
-          `<div class="row">${checkbox("gen-heroes", "Heroes &amp; Hexes tiles and tavern", generator.heroes)}</div>` +
-          `<div class="row">${checkbox("gen-muisca", "Dangers &amp; Muisca pieces", generator.muisca, "Both mountain passes, two rapids pieces, one swamp and the four shrines. A piece that fits nowhere is left out.")}</div>` +
-          `<div class="row">${button(generating ? "Generating…" : "Generate map", { act: "generate", disabled: generating })}</div>`) +
-      `</div>` +
-      `<section class="board-wrap"><div class="corner">${field("Layer", select(`data-edit="layer"`, LAYERS, layer.value))}` +
-      `${details("layer", "About", `<p>${layer.hint ? `${layer.hint} ` : ""}${ROUTE_NOTE}</p>`, "legend")}</div>` +
-      `${boardHtml("map-board")}${draft ? renderEditBar() : ""}</section>` +
-      `<div data-scroll="editor">${draft ? renderEditor(draft, analysis, problem, preview) : `<p class="note">Pick a map.</p>${statusLine()}`}</div></div>`,
+    `<div class="mapper"><section class="board-wrap">${renderStrip(shown, analysis, problem, before)}${boardHtml("map-board")}</section>` +
+      `<div class="tray">${renderEditBar()}${renderPalette(draft)}</div></div>`,
   );
 
-  const map = draft ? built(draft) : null;
+  const map = shown ? built(shown) : null;
   if (!draft || !map) return;
-  const moving = carry?.placed ? thingHexes(draft, carry.id) : [];
+  const moving = carry?.placed && !live ? thingHexes(draft, carry.id) : [];
+  const chosen = carry ? (live ? carry.hexes : []) : picked ? thingHexes(draft, picked) : [];
   renderBoard(root.querySelector("#map-board") as SVGSVGElement, {
     map: map,
     pieces: [],
@@ -459,34 +438,37 @@ function render(): void {
     blockadeTargets: new Set(),
     caves: {},
     layer: layerCells(analysis),
-    outlines: picked && !carry ? [{ hexes: thingHexes(draft, picked), color: FITS, width: 3 }] : [],
-    ghosts:
-      carry && carry.hexes.length > 0
-        ? [{ hexes: carry.hexes, color: carry.edit?.map ? FITS : MISFIT }]
-        : [],
+    outlines: chosen.length > 0 ? [{ hexes: chosen, color: FITS, width: 3 }] : [],
+    ghosts: carry && !live && carry.hexes.length > 0 ? [{ hexes: carry.hexes, color: MISFIT }] : [],
     faint: new Set(moving.map((hex) => key(hex.q, hex.r))),
-    room: carry && kindOf(carry.id) === "piece" ? ROOM : 0,
+    room: ROOM,
+    steady: true,
+    turn: true,
     onHex: null,
     onBlockade: null,
     onPress: onPress,
   });
 }
 
-// The bar under the board: what is carried or selected, what the last edit said, and the buttons that act on it.
+// The bar under the board. On the left what is carried or selected, what the last change said and the buttons
+// that act on the piece. On the right the map to edit: another one, a new empty one or a generated one.
 function renderEditBar(): string {
   const id = carry?.id ?? picked;
   const tile = carry?.tile ?? picked ?? "";
   const kind = id ? kindOf(id) : null;
-  const hint = carry
-    ? carry.held
-      ? "Let go on the map to put it down."
-      : "Click the map to put it down."
-    : picked
-      ? `Drag it to move it.${kind === "piece" ? " Arrow keys move it one space." : ""}`
-      : "Drag a piece from Pieces onto the map. Click a piece on the map to select it.";
+  const hint = !draft
+    ? "Open a map, or start a new one."
+    : carry
+      ? carry.held
+        ? "Let go on the map to put it down."
+        : "Click the map to put it down."
+      : picked
+        ? `Drag it to move it.${kind === "piece" ? " Arrow keys move it one space." : ""}`
+        : "Drag any piece on the map to move it. Drag a piece up from below to add it. Click a piece to select it.";
   // Why the carried piece does not fit where the pointer is.
   const why = carry?.point && carry.edit && !carry.edit.map ? carry.edit.note : "";
-  const text = why || notice || hint;
+  const text = why || status || notice || hint;
+  const bad = why ? true : status ? failed : notice !== "" && misfit;
   const sided = kind === "end" || kind === "tavern" || PIECES[tile]?.other !== undefined;
   const fixed = id === END || (!carry && draft?.placements[0].tile === id);
   const buttons = id
@@ -504,111 +486,140 @@ function renderEditBar(): string {
             title: fixed ? "This one stays on the map" : "Take it off the map",
           }))
     : "";
+  // Only a map on the server can be deleted.
+  const stored = draft !== null && store.saved.has(draft.id);
 
   return (
     `<div class="editbar" role="toolbar" aria-label="Map editing" focusgroup="toolbar wrap">` +
     `${id ? `<b>${esc(pieceName(tile))}</b>` : ""}` +
-    `<span class="${misfit || why ? "warn" : "note"}" role="status" title="${esc(text)}">${esc(text)}</span>${buttons}` +
-    `${button("Undo", { act: "back", disabled: history.length === 0, title: "Take back the last change to the map (Ctrl+Z)" })}</div>`
+    `<span class="${bad ? "warn" : "note"}" role="status" title="${esc(text)}">${esc(text)}</span>${buttons}` +
+    `${button("Undo", { act: "back", disabled: history.length === 0, title: "Take back the last change to the map (Ctrl+Z)" })}` +
+    `<i class="gap"></i>${mapPicker()}${stored ? button("Delete", { act: "delete", title: "Delete this map from your maps" }) : ""}` +
+    `${button("New empty map", { act: "blank", title: "Start from the start tile alone" })}` +
+    `${details("generate", "Generate", renderGenerator())}</div>`
   );
 }
 
-function renderEditor(
-  map: MapDef,
-  analysis: MapAnalysis | null,
-  problem: string,
-  preview: MapAnalysis | null,
-): string {
-  // Only a map on the server can be deleted.
-  const saved = store.saved.has(map.id);
-  const pieces = map.placements.map((placement) => placement.tile).join(" → ");
-  const extras = [
-    ...(map.tavern ? [pieceName(TAVERN)] : []),
-    ...(map.overlays ?? []).map((overlay) => pieceName(overlay.tile)),
+// The generator form, behind the Generate button of the bar.
+function renderGenerator(): string {
+  return (
+    `<div class="pop"><div class="row">${field(hover("Style", styleHint()), select(`data-edit="style"`, STYLES, generator.style))}` +
+    `${field("Seed", numberInput("seed", generator.seed, 0, MAX_SEED))}</div>` +
+    `<div class="row">${field("Tries", numberInput("attempts", generator.attempts, 10, 2000))}` +
+    `${field(hover("Rounds", "Aim for a game of about this many rounds. 0 keeps the style's own length."), numberInput("targetRounds", generator.targetRounds, 0, 30))}</div>` +
+    `<div class="row">${checkbox("gen-heroes", "Heroes &amp; Hexes tiles and tavern", generator.heroes)}</div>` +
+    `<div class="row">${checkbox("gen-muisca", "Dangers &amp; Muisca pieces", generator.muisca, "Both mountain passes, two rapids pieces, one swamp and the four shrines. A piece that fits nowhere is left out.")}</div>` +
+    `<div class="row">${button(generating ? "Generating…" : "Generate map", { act: "generate", kind: "primary", disabled: generating, title: GENERATE_NOTE })}</div></div>`
+  );
+}
+
+// The full report of a map, behind the Why button of the strip: the points of every part, the bot test, and the
+// routes and space costs behind them.
+function renderReport(map: MapDef, analysis: MapAnalysis): string {
+  const routes = Object.entries(analysis.routes).map(([name, route]) =>
+    tr(
+      route
+        ? [
+            name,
+            String(route.steps),
+            route.effort.toFixed(1),
+            String(route.hardestCost),
+            String(route.cardsBurned),
+          ]
+        : [name, "no route", "-", "-", "-"],
+    ),
+  );
+  const parts = analysis.parts.map((part) =>
+    tr([hover(esc(part.name), part.note), `${part.score}/${part.max}`]),
+  );
+  const testNote = test && test.map === JSON.stringify(map) ? test.text : "";
+  const weights = analysis.weights.map((weight) =>
+    tr([
+      esc(weight.space),
+      Number.isFinite(weight.turns) ? weight.turns.toFixed(2) : "cannot enter",
+      `<span class="wrap">${esc(weight.why)}</span>`,
+    ]),
+  );
+  const extra =
+    analysis.parts.length > 0 ? analysis.notes.slice(analysis.parts.length, -1) : analysis.notes;
+  const notes = [...analysis.parts.map((part) => `${part.name}: ${part.note}`), ...extra];
+  const share = (value: number): string => `${(value * 100).toFixed(0)}%`;
+  const terrain = [
+    ["Machete", share(analysis.mix.machete)],
+    ["Coin", share(analysis.mix.coin)],
+    ["Paddle", share(analysis.mix.paddle)],
+    ["Longest run of one terrain", String(analysis.longestRun)],
+    ["Narrowest passage", `${analysis.narrowest} wide`],
+    ["Passages 1 or 2 wide", String(analysis.chokepoints)],
   ];
-  const problems = [...new Set([problem, ...checkMap(map)])].filter((text) => text !== "");
-
-  let report = problems.map((text) => `<p class="warn">${esc(text)}</p>`).join("");
-  if (analysis) {
-    const routes = Object.entries(analysis.routes).map(([name, route]) =>
-      tr(
-        route
-          ? [
-              name,
-              String(route.steps),
-              route.effort.toFixed(1),
-              String(route.hardestCost),
-              String(route.cardsBurned),
-            ]
-          : [name, "no route", "-", "-", "-"],
-      ),
-    );
-    const parts = analysis.parts.map((part) => {
-      const now = `${part.score}/${part.max}`;
-      const next = preview?.parts.find((entry) => entry.name === part.name);
-      const after = next ? `${next.score}/${next.max}` : now;
-
-      return tr([
-        hover(esc(part.name), part.note),
-        after === now ? now : `<span class="was">${now}</span> ${after}`,
-      ]);
-    });
-    const shown = preview ?? analysis;
-    const score = preview
-      ? `Balance <span class="was">${analysis.score}</span> ${preview.score}/100`
-      : `Balance ${analysis.score}/100`;
-    const testNote = test && test.map === JSON.stringify(map) ? test.text : "";
-    const weights = analysis.weights.map((weight) =>
-      tr([
-        esc(weight.space),
-        Number.isFinite(weight.turns) ? weight.turns.toFixed(2) : "cannot enter",
-        `<span class="wrap">${esc(weight.why)}</span>`,
-      ]),
-    );
-    const extra =
-      analysis.parts.length > 0 ? analysis.notes.slice(analysis.parts.length, -1) : analysis.notes;
-    const notes = [...analysis.parts.map((part) => `${part.name}: ${part.note}`), ...extra];
-    const share = (value: number): string => `${(value * 100).toFixed(0)}%`;
-    const terrain = [
-      ["Machete", share(analysis.mix.machete)],
-      ["Coin", share(analysis.mix.coin)],
-      ["Paddle", share(analysis.mix.paddle)],
-      ["Longest run of one terrain", String(analysis.longestRun)],
-      ["Narrowest passage", `${analysis.narrowest} wide`],
-      ["Passages 1 or 2 wide", String(analysis.chokepoints)],
-    ];
-    report +=
-      `<h3>${hover(score, BALANCE_NOTE)}: ${preview ? "if dropped here" : shown.difficulty}, about ${shown.predictedRounds.toFixed(1)} rounds</h3>` +
-      table(["Part", "Points"], parts) +
-      `<div class="row">${button(testing ? "Testing…" : `Test with ${SEAT_GAMES} bot games`, { act: "test", disabled: testing, title: "Plays the map with the generator's seat check and saves the run under Simulate." })}<span class="note">${esc(testNote)}</span></div>` +
-      details(
-        "map-notes",
-        "Why these points",
-        `<ul class="notes">${notes.map((note) => `<li>${esc(note)}</li>`).join("")}</ul>`,
-      ) +
-      details(
-        "map-routes",
-        "Routes and terrain",
-        table(["Deck", "Steps", "Turns", "Hardest hex", "Cards given up"], routes) +
-          table(
-            ["Main route", ""],
-            terrain.map(([name, value]) => tr([name, value])),
-          ),
-      ) +
-      details(
-        "map-weights",
-        "What each space costs, in turns",
-        table(["Space", "Turns", "Why"], weights),
-      );
-  }
 
   return (
-    `<h3>${map.official ? "Official map" : "Custom map"}</h3>` +
-    `<div class="row">${textInput(`data-edit="name"`, map.name, map.official === true)}</div>` +
-    `<p class="note">${esc(pieces)}, El Dorado by ${map.end.side}${extras.length > 0 ? `<br>${esc(extras.join(", "))}` : ""}</p>` +
-    `<div class="row">${button("Play this map", { act: "play", kind: "primary" })}${button("Simulate", { act: "simulate" })}` +
-    `${button(map.official ? "Save a copy" : "Save", { act: "save" })}${saved ? button("Delete", { act: "delete" }) : ""}</div>` +
-    `${statusLine()}${report}`
+    `<div class="info" data-scroll="report">${table(["Part", "Points"], parts)}` +
+    `<div class="row">${button(testing ? "Testing…" : `Test with ${SEAT_GAMES} bot games`, { act: "test", disabled: testing, title: "Plays the map with the generator's seat check and saves the run under Simulate." })}<span class="note wrap">${esc(testNote)}</span></div>` +
+    details(
+      "map-notes",
+      "Why these points",
+      `<ul class="notes">${notes.map((note) => `<li>${esc(note)}</li>`).join("")}</ul>`,
+    ) +
+    details(
+      "map-routes",
+      "Routes and terrain",
+      table(["Deck", "Steps", "Turns", "Hardest hex", "Cards given up"], routes) +
+        table(
+          ["Main route", ""],
+          terrain.map(([name, value]) => tr([name, value])),
+        ),
+    ) +
+    details(
+      "map-weights",
+      "What each space costs, in turns",
+      table(["Space", "Turns", "Why"], weights),
+    ) +
+    `</div>`
+  );
+}
+
+// The line over the board: the name of the map, its pieces, its balance with one small bar per part, and what to
+// do with it. `before` is the analysis of the map as it is while a carried piece shows a change.
+function renderStrip(
+  map: MapDef | null,
+  analysis: MapAnalysis | null,
+  problem: string,
+  before: MapAnalysis | null,
+): string {
+  if (!map) return `<div class="corner strip"><span class="note">No map open.</span></div>`;
+  const pieces = [
+    map.placements.map((placement) => placement.tile).join(" → "),
+    `El Dorado by ${map.end.side}`,
+    ...(map.tavern ? [pieceName(TAVERN)] : []),
+    ...(map.overlays ?? []).map((overlay) => pieceName(overlay.tile)),
+  ].join(", ");
+  const problems = [...new Set([problem, ...checkMap(map)])].filter((text) => text !== "");
+  const meters = (analysis?.parts ?? [])
+    .map(
+      (part) =>
+        `<span class="meter cursor-help" title="${esc(`${part.name} ${part.score}/${part.max}. ${part.note}`)}"><i style="width:${Math.round((part.score / part.max) * 100)}%"></i></span>`,
+    )
+    .join("");
+  const was = before && analysis && before.score !== analysis.score ? before.score : null;
+  const score = analysis
+    ? `<b>${hover(`Balance ${was === null ? "" : `<span class="was">${was}</span> `}${analysis.score}/100`, BALANCE_NOTE)}</b><span class="meters">${meters}</span>`
+    : "";
+  const verdict =
+    problems.length > 0
+      ? `<span class="warn fill" title="${esc(problems.join(" "))}">${esc(problems.join(" "))}</span>`
+      : analysis
+        ? `<span class="note">${analysis.difficulty}, about ${analysis.predictedRounds.toFixed(1)} rounds</span>`
+        : "";
+  const about = `${layer.hint ? `${layer.hint} ` : ""}${ROUTE_NOTE}`;
+
+  return (
+    `<div class="corner strip rows">${textInput(`data-edit="name" aria-label="Map name" title="${map.official ? "An official map keeps its name. Save a copy to rename it." : "The name of the map"}"`, map.name, map.official === true)}` +
+    `<span class="note fill" title="${esc(pieces)}">${esc(pieces)}</span>${score}${verdict}` +
+    `${analysis ? details("why", "Why", renderReport(map, analysis)) : ""}` +
+    `${field(hover("Layer", about), select(`data-edit="layer"`, LAYERS, layer.value))}` +
+    `${button("Play this map", { act: "play", kind: "primary" })}${button("Simulate", { act: "simulate" })}` +
+    `${button(map.official ? "Save a copy" : "Save", { act: "save" })}</div>`
   );
 }
 
@@ -622,19 +633,25 @@ function seatText(made: GeneratedMap): string {
     : `Seat check failed over ${made.seats.games} bot games (gap ${gap}, limit ${made.seats.limit.toFixed(2)}).`;
 }
 
-// The line under the editor buttons. It is always there, so a message does not push the report down.
-function statusLine(): string {
-  return `<p class="status ${failed ? "warn" : "note"}">${esc(status)}</p>`;
-}
-
 // What the chosen generator style aims for, for the hover on its label.
 function styleHint(): string {
   return STYLES.find((entry) => entry.value === generator.style)?.hint ?? "";
 }
 
-// A switch button at the top of the left column.
-function leftTab(value: "maps" | "pieces", label: string): string {
-  return `<button type="button" class="tab cursor-pointer${left === value ? " on" : ""}" data-do="left" data-value="${value}">${label}</button>`;
+// The dropdown that opens another map in the editor: the official maps, then the player's own. A map that is in
+// neither list yet, such as a new or generated one, is listed first.
+function mapPicker(): string {
+  const option = (map: MapDef): string =>
+    `<option value="${esc(map.id)}"${draft?.id === map.id ? " selected" : ""}>${esc(mapLabel(map))}${isSaved(map) ? "" : ", not saved"}</option>`;
+  const listed = allMaps().some((map) => map.id === draft?.id);
+  const fresh =
+    draft && !listed ? `<option value="" selected>${esc(draft.name)}, not saved</option>` : "";
+
+  return (
+    `<select class="cursor-pointer" data-edit="map" aria-label="Open a map" title="Open another map">${fresh}` +
+    `<optgroup label="Official maps">${store.official.map(option).join("")}</optgroup>` +
+    `<optgroup label="Your maps">${store.custom.map(option).join("")}</optgroup></select>`
+  );
 }
 
 // The id of the thing the pointer pressed on the map, to select it or pick it up. Takes the press when it hit
@@ -649,6 +666,7 @@ function onPress(event: PointerEvent): boolean {
   press = { id: id, cell: cell, x: event.clientX, y: event.clientY };
   document.addEventListener("pointermove", onPressMove);
   document.addEventListener("pointerup", onPressUp);
+  document.addEventListener("pointercancel", endPress);
 
   return true;
 }
@@ -700,9 +718,10 @@ function onKey(event: KeyboardEvent): void {
   event.preventDefault();
 }
 
-// Follows the pointer with the carried thing.
+// Follows the pointer with the carried thing. On another tab it is let go.
 function onCarryMove(event: PointerEvent): void {
   if (!carry) return;
+  if (root.hidden) return stopCarry();
   const before = carry.aimed;
   track(event);
   aim();
@@ -710,7 +729,8 @@ function onCarryMove(event: PointerEvent): void {
 }
 
 // Puts the carried thing down where the pointer is. A click on the palette keeps it in hand instead, so the next
-// click on the map puts it down. Let go off the map, or where it does not fit, a held piece goes back.
+// click on the map puts it down. Let go off the map, or where it does not fit, a held piece goes back. A piece in
+// hand stays there through a click off the map, so the buttons around the map still work.
 function onCarryUp(event: PointerEvent): void {
   if (!carry) return;
   track(event);
@@ -725,7 +745,7 @@ function onCarryUp(event: PointerEvent): void {
   if (carry.point && carry.edit?.map) return commit(carry.edit, carry.tile);
   if (carry.point) say(carry.edit?.note ?? "", true);
   if (carry.held) stopCarry();
-  else render();
+  else if (carry.point) render();
 }
 
 // Works out where the carried thing goes for the pointer as it is: the spaces to draw there and the change a drop
@@ -826,10 +846,12 @@ function change(what: "turn" | "flip" | "remove"): void {
   render();
 }
 
-// Makes a change to the map being edited. The map before it is kept for Undo, and `id` stays selected.
+// Makes a change to the map being edited. The map before it is kept for Undo when the change moved something,
+// and `id` stays selected.
 function commit(edit: Edit, id: string): void {
   if (!draft || !edit.map) return;
-  history.push(JSON.stringify(draft));
+  const before = JSON.stringify(draft);
+  if (JSON.stringify(edit.map) !== before) history.push(before);
   draft = edit.map;
   picked = thingHexes(draft, id).length > 0 ? id : null;
   if (kindOf(id) === "end") pinned = true;
@@ -850,13 +872,16 @@ function endPress(): void {
   press = null;
   document.removeEventListener("pointermove", onPressMove);
   document.removeEventListener("pointerup", onPressUp);
+  document.removeEventListener("pointercancel", endPress);
 }
 
-// Moves the selected terrain piece one space.
-function nudge(by: [number, number]): void {
+// Moves the selected terrain piece one space the way the arrow key points on the screen.
+function nudge(way: [number, number]): void {
   const placement = draft?.placements.find((entry) => entry.tile === picked);
-  if (!draft || !placement) return;
-  const to = { q: placement.q + by[0], r: placement.r + by[1], rot: placement.rot };
+  const svg = root.querySelector<SVGSVGElement>("#map-board");
+  if (!draft || !placement || !svg) return;
+  const by = rotate(way[0], way[1], -boardTurn(svg) / 2);
+  const to = { q: placement.q + by.q, r: placement.r + by.r, rot: placement.rot };
   const edit = putPiece(draft, placement.tile, to, false);
   if (edit.map) return commit(edit, placement.tile);
   say(edit.note, true);
@@ -873,10 +898,12 @@ function open(map: MapDef): void {
   say("", false);
 }
 
-// Sets what the bar under the board says. `bad` marks an edit that was not made.
+// Sets what the bar under the board says about an edit, in place of what the last button said. `bad` marks an
+// edit that was not made.
 function say(text: string, bad: boolean): void {
   notice = text;
   misfit = bad;
+  status = "";
 }
 
 // Picks a thing up: from the palette, or from the map when `cell` is the space of it that was pressed.
@@ -949,23 +976,28 @@ function stopCarry(): void {
 function track(event: PointerEvent): void {
   if (!carry) return;
   const svg = root.querySelector<SVGSVGElement>("#map-board");
-  const covered = event.target instanceof Element && event.target.closest(".editbar, .zoom");
+  const covered = event.target instanceof Element && event.target.closest(".zoom");
   carry.point = svg && !covered ? boardPoint(svg, event.clientX, event.clientY) : null;
 }
 
-// Takes back the last change to the map being edited.
+// Takes back the last change to the pieces of the map being edited. Its name and where it is saved stay.
 function undo(): void {
   const last = history.pop();
-  if (!last) return;
-  draft = JSON.parse(last) as MapDef;
+  if (!last || !draft) return;
+  draft = {
+    ...(JSON.parse(last) as MapDef),
+    id: draft.id,
+    name: draft.name,
+    official: draft.official,
+  };
   picked = null;
   say("", false);
   stopCarry();
 }
 
-// The Pieces palette: every physical piece by module, greyed out once on the map.
+// The pieces under the board: every physical piece by module, greyed out once on the map.
 function renderPalette(map: MapDef | null): string {
-  if (!map) return `<p class="note">Pick a map or start a new one first.</p>`;
+  if (!map) return "";
   const used = new Set([
     ...map.placements.flatMap((placement) => [placement.tile, PIECES[placement.tile].other ?? ""]),
     ...(map.overlays ?? []).map((overlay) => overlay.tile),
@@ -976,19 +1008,18 @@ function renderPalette(map: MapDef | null): string {
       const on = used.has(piece);
       const other = PIECES[piece]?.other;
       const held = carry?.id === piece && !carry.placed;
-      const name = other
-        ? `${piece}/${other}`
-        : piece === TAVERN
-          ? "Tavern"
-          : esc(pieceName(piece));
+      const name = other ? `${piece}/${other}` : piece === TAVERN ? "Tavern" : pieceName(piece);
+      const how = on
+        ? "On the map. Drag it there to move it, click it to turn or remove it."
+        : "Drag it onto the map, or click it and then click the map. R turns it, F flips it.";
 
-      return `<button type="button" class="${on ? "cursor-not-allowed used" : "cursor-grab"}${held ? " on" : ""}" data-piece="${piece}" data-used="${on}" title="${on ? "On the map. Click it there to move, turn or remove it." : "Drag it onto the map, or click it and then click the map. R turns it, F flips it."}">${thumb(piece === TAVERN ? TAVERN_PIECE : piece)}<span>${name}</span></button>`;
+      return `<button type="button" class="${on ? "cursor-not-allowed used" : "cursor-grab"}${held ? " on" : ""}" data-piece="${piece}" data-used="${on}" title="${esc(`${other ? `Tile ${name}` : pieceName(piece)}. ${how}`)}">${thumb(piece === TAVERN ? TAVERN_PIECE : piece)}<span>${esc(name)}</span></button>`;
     });
 
-    return `<h3>${group}</h3><div class="palette">${items.join("")}</div>`;
+    return `<div class="group"><h3>${group}</h3><div class="palette">${items.join("")}</div></div>`;
   });
 
-  return `<p class="note">Drag a piece onto the map, or click it and then click the map. A terrain piece goes anywhere against another piece. R turns it, F flips it. The report shows the balance the map would get.</p>${groups.join("")}`;
+  return `<div class="trayrow" data-scroll="pieces">${groups.join("")}</div>`;
 }
 
 // Plays the map with the bots of the generator's seat check and reports how evenly the seats win.

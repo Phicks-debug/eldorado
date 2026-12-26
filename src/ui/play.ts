@@ -1,4 +1,5 @@
-// The play screen: board, players, market, hand and turn controls. Bots take their turns here too.
+// The play screen: the board over a dock with the hand, the turn controls and the market. Bots take their turns
+// here too.
 import { STRATEGIES, chooseAction } from "../bot/bot.ts";
 import { BOARD_START, CARDS, CURSES, TOKENS, TREASURES, isToken } from "../engine/cards.ts";
 import {
@@ -71,7 +72,7 @@ export interface NewGameOptions extends Modules {
   seed: number;
 }
 
-// What the footer shows for the turn: one line of text, the buttons that fit the moment, and what End turn does.
+// What the dock shows for the turn: one line of text, the buttons that fit the moment, and what End turn does.
 interface Controls {
   hint: string;
   buttons: string[];
@@ -296,6 +297,27 @@ function begin(): void {
   persist();
   render();
   scheduleBot();
+}
+
+// What a hand card or token can do right now, in a few words. Empty while the screen takes no move.
+function cardNote(game: State, legal: Action[], id: string): string {
+  if (legal.length === 0) return "";
+  const def = isToken(id) ? TOKENS[id] : CARDS[id];
+  const reach = new Set(
+    ofPiece(pieceMoves(legal)).flatMap((action) =>
+      action.t === "move" && action.id === id && !action.boost ? [action.to] : [],
+    ),
+  ).size;
+  const lethargy = game.players[actor(game)].curses.includes("lethargy_coin");
+  const coins = def.symbols.includes("coin") && !game.turn.bought ? def.power : 0;
+  const notes = [
+    reach > 0 ? `${plural(reach, "space")} in reach` : "",
+    coins > 0 ? `${coinText(lethargy ? 0.5 : coins)} to buy` : "",
+  ].filter((note) => note !== "");
+  if (notes.length > 0) return notes.join(", ");
+  if (legal.some((action) => action.t === "play" && action.id === id)) return "play it";
+
+  return def.symbols.length > 0 ? "nothing in reach" : "";
 }
 
 // The spaces an action names, for showing them on the board.
@@ -899,10 +921,10 @@ function render(): void {
   redraw(
     root,
     `<div class="play">` +
-      `<section class="board-wrap">${renderLegend(game)}${play.showDeck ? renderDeck(game, view, play.deckSeat ?? view ?? seat) : ""}${boardHtml("board")}</section>` +
-      `<aside class="side" data-scroll="side">${renderPlayers(game, seat)}${renderMarket(game, mine)}${renderTurns(game, seat)}${renderLog(game)}</aside>` +
-      `<footer class="hand-bar">${renderPrompt(game, seat, mine, legal)}` +
-      `${seated ? renderHand(view === null ? null : game.players[view]) : ""}${all}</footer></div>`,
+      `<section class="board-wrap">${renderStrip(game, seat)}${play.showDeck ? renderDeck(game, view, play.deckSeat ?? view ?? seat) : ""}${boardHtml("board")}</section>` +
+      `<footer class="dock">${seated ? renderHand(game, view === null ? null : game.players[view], legal) : ""}` +
+      `<div class="turn">${renderPrompt(game, seat, mine, legal)}${all}</div>` +
+      `${renderMarket(game, mine, legal)}</footer></div>`,
   );
 
   const highlights = new Set<string>();
@@ -962,23 +984,41 @@ function render(): void {
     treasures: Object.fromEntries(
       Object.entries(game.treasures).map(([cell, id]) => [cell, TREASURES[id].text]),
     ),
+    turn: true,
     onHex: onHex,
     onBlockade: onBlockade,
   });
 }
 
-// The cards, tokens, curses and pile counts of one player, or an empty row while the hand stays hidden.
-function renderHand(player: Player | null): string {
+// The cards, tokens, curses and pile counts of one player, or a note while the hand stays hidden. On the player's
+// own turn every card says what it can do right now.
+function renderHand(game: State, player: Player | null, legal: Action[]): string {
   if (!player) return `<div class="hand"><span class="note">Hand hidden</span></div>`;
+  const face = (id: string, extra: string, act: string, index: number, on: boolean): string =>
+    cardFace(
+      id,
+      `${extra} ${on ? "selected" : ""}`,
+      `data-do="${act}" data-value="${index}"`,
+      cardNote(game, legal, id),
+    );
+  const size = player.hand.length;
 
   return (
-    `<div class="hand" data-scroll="hand">${player.hand.map((id, index) => cardFace(id, play.cards.includes(index) ? "selected" : "", `data-do="card" data-value="${index}"`)).join("")}` +
-    `${player.stored.map((id, index) => cardFace(id, `stored ${play.cards.includes(player.hand.length + index) ? "selected" : ""}`, `data-do="card" data-value="${player.hand.length + index}"`)).join("")}` +
-    `${player.tokens.map((id, index) => cardFace(id, play.tokens.includes(index) ? "selected" : "", `data-do="token" data-value="${index}"`)).join("")}` +
+    `<div class="hand" data-scroll="hand">${player.hand.map((id, index) => face(id, "", "card", index, play.cards.includes(index))).join("")}` +
+    `${player.stored.map((id, index) => face(id, "stored", "card", size + index, play.cards.includes(size + index))).join("")}` +
+    `${player.tokens.map((id, index) => face(id, "", "token", index, play.tokens.includes(index))).join("")}` +
     `${player.curses.map((id) => `<span class="curse cursor-help" title="${esc(CURSES[id].text)}">${esc(CURSES[id].name)}</span>`).join("")}` +
     `${player.treasures.length > 0 ? `<span class="curse cursor-help" title="Each treasure can be spent for two free steps. Four treasures held at once win like reaching El Dorado.">Treasures ×${player.treasures.length}</span>` : ""}` +
-    `<span class="piles">Draw ${player.draw.length}, discard ${player.discard.length}, played ${player.played.length}</span></div>`
+    `<span class="piles">Draw ${player.draw.length}<br />Discard ${player.discard.length}<br />Played ${player.played.length}</span></div>`
   );
+}
+
+// The game details, the last round and the log, behind the Log button of the strip.
+function renderInfo(game: State, seat: number): string {
+  const lines = game.log.slice(-LOG_LINES).reverse();
+  const log = lines.map((line) => `<div>${esc(line)}</div>`).join("");
+
+  return `<div class="info" data-scroll="info">${renderPlayers(game, seat)}${renderTurns(game, seat)}<h3>Log</h3><div class="log">${log}</div></div>`;
 }
 
 // The legend of the board, collapsed until the player opens it.
@@ -1013,41 +1053,53 @@ function renderLegend(game: State): string {
       .map(([name, text]) => `<li><i style="background:${terrainFill(name)}"></i>${text}</li>`)
       .join("") + marks.map(([mark, text]) => `<li><b>${mark}</b>${text}</li>`).join("");
 
-  return `<div class="corner">${details("legend", "Legend", `<ul>${body}</ul>`, "legend")}</div>`;
+  return details("legend", "Legend", `<ul>${body}</ul>`, "legend");
 }
 
-// The log, collapsed to its newest line until the player opens it.
-function renderLog(game: State): string {
-  const lines = game.log.slice(-LOG_LINES).reverse();
-  const newest = `Log <span class="newest">${esc(lines[0] ?? "")}</span>`;
-
-  return `<div class="log">${details("log", newest, lines.map((line) => `<div>${esc(line)}</div>`).join(""))}</div>`;
-}
-
-// The market board, the reserve and the Muisca tribe. Every pile keeps its place, also once it is empty.
-function renderMarket(game: State, mine: boolean): string {
+// The market board with the Muisca tribe in front of it, and the reserve behind its own button. Every pile keeps
+// its place, also once it is empty. On the player's own turn a card they cannot pay is dimmed.
+function renderMarket(game: State, mine: boolean, legal: Action[]): string {
   const open = buyable(game);
+  const paid = new Set(legal.flatMap((action) => (action.t === "buy" ? [action.target] : [])));
   const face = (id: string, onBoard: boolean): string =>
     cardFace(
       id,
-      `${onBoard || open.includes(id) ? "" : "closed"} ${mine ? "" : "inert"}`,
+      `${onBoard || open.includes(id) ? "" : "closed"} ${mine ? (paid.has(id) ? "" : "poor") : "inert"}`,
       `data-do="market" data-value="${id}"`,
     );
   const pile = (id: string | null, onBoard: boolean): string =>
     `<div class="pile">${id ? `${face(id, onBoard)}<span class="count">×${game.market.piles[id]}</span>` : `<span class="vacant"></span>`}</div>`;
-  const board = game.market.board.map((id) => pile(id, true)).join("");
-  const reserve = Object.keys(game.market.piles)
-    .filter((id) => CARDS[id].kind !== "muisca" && !BOARD_START.includes(id))
-    .map((id) =>
-      pile(game.market.piles[id] > 0 && !game.market.board.includes(id) ? id : null, false),
-    )
+  const tribe = game.market.muisca.map(
+    (id) => `<div class="pile">${id ? face(id, true) : `<span class="vacant"></span>`}</div>`,
+  );
+  const width = game.market.board.length / 2;
+  const board = game.market.board
+    .map((id, index) => (index % width === 0 ? (tribe[index / width] ?? "") : "") + pile(id, true))
     .join("");
-  const tribe =
-    game.market.muisca.length > 0
-      ? `<h3>Muisca tribe ${hover(`<span class="count">×${game.market.tribe.length}</span>`, "Cards left in the tribe stack")}</h3><div class="piles-row">${game.market.muisca.map((id) => `<div class="pile">${id ? face(id, true) : `<span class="vacant"></span>`}</div>`).join("")}</div>`
+  const reserve = Object.keys(game.market.piles).filter(
+    (id) => CARDS[id].kind !== "muisca" && !BOARD_START.includes(id),
+  );
+  const left = reserve.filter((id) => game.market.piles[id] > 0 && !game.market.board.includes(id));
+  const stack =
+    tribe.length > 0
+      ? hover(
+          `<span class="note">Muisca tribe ×${game.market.tribe.length}</span>`,
+          "The two tribe cards lie in front of the market. This many are left in the tribe stack.",
+        )
       : "";
 
-  return `<div class="market">${tribe}<h3>Market</h3><div class="piles-row">${board}</div><h3>${hover("Reserve", "A reserve pile can be bought once a spot on the market is empty.")}</h3><div class="piles-row">${reserve}</div></div>`;
+  return (
+    `<div class="market" style="--piles:${width + (tribe.length > 0 ? 1 : 0)}"><div class="market-head"><h3>Market</h3>${stack}` +
+    `${details(
+      "reserve",
+      hover(
+        `Reserve, ${plural(left.length, "pile")}`,
+        "A reserve pile can be bought once a spot on the market is empty.",
+      ),
+      `<div class="piles-row">${reserve.map((id) => pile(left.includes(id) ? id : null, false)).join("")}</div>`,
+    )}</div>` +
+    `<div class="piles-row">${board}</div></div>`
+  );
 }
 
 function renderPlayers(game: State, seat: number): string {
@@ -1125,31 +1177,22 @@ function renderPlayers(game: State, seat: number): string {
       ["Hero pile", String(heroes.heroPile.length)],
       ["Cave tokens left", String(heroes.supply.length)],
     );
-  const unsaved = play.unsaved
-    ? `<span class="warn cursor-help" title="The server did not take the save.">not saved</span>`
-    : "";
-  const round = `round ${game.round}${game.finalRound && !game.over ? ", final round" : ""}`;
 
-  return (
-    `<div class="players"><h3 class="title"><span class="clip">${esc(game.map.def.name)}</span><span>, ${round}</span>${unsaved}</h3>${table(head, rows)}` +
-    `${details(
-      "game",
-      "Game details",
-      table(
-        [],
-        facts.map(([name, value]) => tr([name, `<span class="wrap">${esc(value)}</span>`])),
-      ),
-    )}</div>`
-  );
+  return `<div class="players">${table(head, rows)}${table(
+    [],
+    facts.map(([name, value]) => tr([name, `<span class="wrap">${esc(value)}</span>`])),
+  )}</div>`;
 }
 
-// The hint line and the buttons of the turn. The three buttons on the right keep their place all game.
+// The hint, the buttons that fit the moment, and the four buttons that keep their place all game. End turn stands
+// out when nothing else is offered.
 function renderPrompt(game: State, seat: number, mine: boolean, legal: Action[]): string {
   const controls = mine ? turnControls(game, seat, legal) : waitControls(game, seat);
   const text = play.message || controls.hint;
   const fixed =
     button(controls.discards > 0 ? `End turn, discard ${controls.discards}` : "End turn", {
       act: "end",
+      kind: controls.canEnd && controls.buttons.length === 0 ? "primary" : undefined,
       disabled: !controls.canEnd,
     }) +
     button("Undo", {
@@ -1174,7 +1217,44 @@ function renderPrompt(game: State, seat: number, mine: boolean, legal: Action[])
 
   return (
     `<div class="prompt"><p class="hint${play.message ? " warn" : ""}" title="${esc(text)}">${esc(text)}</p>` +
-    `<div class="actions"><span class="context" data-scroll="context">${controls.buttons.join("")}</span><span class="fixed">${fixed}</span></div></div>`
+    `<div class="context" data-scroll="context">${controls.buttons.join("")}</div><div class="fixed">${fixed}</div></div>`
+  );
+}
+
+// The line over the board: the map and round, every player with the acting one in bold and what they hold, the
+// newest log line, and the Log and Legend buttons.
+function renderStrip(game: State, seat: number): string {
+  const players = game.players.map((player, index) => {
+    const deck = [
+      ...player.draw,
+      ...player.hand,
+      ...player.discard,
+      ...player.played,
+      ...player.stored,
+    ];
+    const count = (items: string[], word: string): string[] =>
+      items.length > 0 ? [plural(items.length, word)] : [];
+    const facts = [
+      `deck ${deck.length}`,
+      ...count(player.blockades.map(String), "blockade"),
+      ...count(player.curses, "curse"),
+      ...count(player.artifacts, "artifact"),
+      ...count(player.treasures, "treasure"),
+    ];
+    const acting = index === seat && !game.over;
+
+    return `<span class="who cursor-help${acting ? " acting" : ""}" title="${esc(deckList(deck))}">${dot(PLAYER_COLORS[index])}${esc(player.name)} <span class="note">${facts.join(" · ")}</span></span>`;
+  });
+  const unsaved = play.unsaved
+    ? `<span class="warn cursor-help" title="The server did not take the save.">not saved</span>`
+    : "";
+  const round = `Round ${game.round}${game.finalRound && !game.over ? ", final round" : ""}`;
+  const last = game.log.at(-1) ?? "";
+
+  return (
+    `<div class="corner strip"><b class="clip">${esc(game.map.def.name)}</b><span class="note">${round}</span>${unsaved}` +
+    `<span class="whos">${players.join("")}</span><span class="fill last" title="${esc(last)}">${chipLine(last)}</span>` +
+    `${details("info", "Log", renderInfo(game, seat))}${renderLegend(game)}</div>`
   );
 }
 

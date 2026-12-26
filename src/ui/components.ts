@@ -119,8 +119,10 @@ export function button(label: string, options: ButtonOptions = {}): string {
   return `<button type="button" class="${classes.join(" ").trim()}"${attrs}>${esc(label)}</button>`;
 }
 
-// The face of a card or cave token as a button. `extra` adds classes, `attrs` adds attributes.
-export function cardFace(id: string, extra: string, attrs: string): string {
+// The face of a card or cave token as a button. `extra` adds classes, `attrs` adds attributes, and `note` is a
+// line of plain text under the symbols.
+export function cardFace(id: string, extra: string, attrs: string, note: string = ""): string {
+  const line = note ? `<span class="card-note">${esc(note)}</span>` : "";
   if (isToken(id)) {
     const def = TOKENS[id];
     const power =
@@ -130,7 +132,7 @@ export function cardFace(id: string, extra: string, attrs: string): string {
             .join("")
         : "";
 
-    return `<button type="button" class="card token cursor-pointer ${extra}" ${attrs} title="${esc(`${def.name}: ${def.text}`)}"><span class="card-name">${esc(def.name)}</span><span class="card-power">${power}</span></button>`;
+    return `<button type="button" class="card token cursor-pointer ${extra}" ${attrs} title="${esc(`${def.name}: ${def.text}`)}"><span class="card-name">${esc(def.name)}</span><span class="card-power">${power}</span>${line}</button>`;
   }
   const def = CARDS[id];
   const boost = def.boost ? `<span class="card-boost">→${def.boost}✕</span>` : "";
@@ -143,7 +145,7 @@ export function cardFace(id: string, extra: string, attrs: string): string {
   return (
     `<button type="button" class="card color-${def.color} cursor-pointer ${extra}" ${attrs} title="${esc(text ? `${def.name}: ${text}` : def.name)}">` +
     `<span class="card-name">${esc(def.name)}${def.item ? " ✕" : ""}</span>` +
-    `<span class="card-power">${power}${def.cost > 0 ? `<span class="card-cost" title="Price in coins">${def.cost}</span>` : ""}</span></button>`
+    `<span class="card-power">${power}${def.cost > 0 ? `<span class="card-cost" title="Price in coins">${def.cost}</span>` : ""}</span>${line}</button>`
   );
 }
 

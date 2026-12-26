@@ -35,10 +35,13 @@ describe("putting a terrain piece on the map", () => {
     expect(edit).toEqual({ map: null, note: "It covers another piece there." });
   });
 
-  test("a piece that touches nothing is refused", () => {
+  test("a piece goes anywhere free, also away from the others", () => {
     const edit = putPiece(start(), "C", { q: 40, r: 0, rot: 0 }, true);
 
-    expect(edit).toEqual({ map: null, note: "Put it against another piece." });
+    expect(edit.map?.placements.map((placement) => placement.tile)).toEqual(["B", "C"]);
+    expect(checkMap(edit.map as MapDef)).toEqual([
+      "no path leads from the start tile to El Dorado",
+    ]);
   });
 
   test("the pieces are kept in route order, whatever the order of adding", () => {

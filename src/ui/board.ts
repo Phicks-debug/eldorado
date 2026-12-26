@@ -22,13 +22,11 @@ const TERRAIN_FILL: Record<string, string> = {
 const PEAKS = "M-8,5 L-3,-4 L0,1 L3,-3 L8,5";
 // The arrow drawn on a rapids space, pointing east before it is turned to its direction.
 const CURRENT = "M-6,0 L6,0 M2,-3.5 L6,0 L2,3.5";
-// Arrow named in the rule of a rapids space, by direction index (E, SE, SW, W, NW, NE).
-const ARROWS = ["→", "↘", "↙", "←", "↖", "↗"];
-const CORNERS = [0, 1, 2, 3, 4, 5].map((corner) => {
-  const angle = (Math.PI / 180) * (60 * corner - 30);
-
-  return [SIZE * Math.cos(angle), SIZE * Math.sin(angle)];
-});
+// A board is turned in steps of this angle, twelve to the full circle.
+const TURN = Math.PI / 6;
+const TURNS = 12;
+// How much better another turn must fit before the map leaves the way it is printed.
+const TURN_GAIN = 1.03;
 // Colours of a map layer: the plain space under it and the tint that shows the value.
 const LAYER_BASE = "#161616";
 const LAYER_TINT = "#ff3b30";
@@ -66,6 +64,12 @@ export interface BoardView {
   faint?: Set<string>;
   // Empty spaces of room kept around the map when it is fitted, so a piece can be put next to it.
   room?: number;
+  // Keep the pan and zoom while the map changes shape, as in the map editor. Without it a map that changed is
+  // fitted again.
+  steady?: boolean;
+  // Turn the whole map so it fills the board best, with the start on the left. Fit works the turn out again.
+  // A steady board turns in steps of 60 degrees, so a piece looks the same on the map as off it.
+  turn?: boolean;
   onHex: ((cell: string) => void) | null;
   onBlockade: ((spot: number) => void) | null;
   // A press on the board. Returning true takes it, so the board does not pan.
@@ -91,10 +95,12 @@ export interface LayerCell {
 }
 
 const handlers = new WeakMap<SVGSVGElement, BoardView>();
-// The pan and zoom of each board, by element id and the map shown with its room. A map that comes back gets its
-// view back. Only the newest KEPT_VIEWS are kept.
+// The pan and zoom of each board, by element id and the map shown with its room, or with its turn on a steady
+// board. A map that comes back gets its view back. Only the newest KEPT_VIEWS are kept.
 const kept = new Map<string, string>();
 const KEPT_VIEWS = 60;
+// The turn of each turned board, in steps of TURN, by element id and map.
+const turned = new Map<string, number>();
 
 // The markup of a board: the svg that `renderBoard` draws into, with its zoom buttons.
 export function boardHtml(id: string): string {
@@ -107,7 +113,8 @@ export function boardHtml(id: string): string {
   );
 }
 
-// The board position under a pointer, or null when the pointer is off the board.
+// The board position under a pointer, or null when the pointer is off the board. The position is that of the map
+// as printed, whatever the turn of the board, so `pointCell` and `hexCenter` go with it.
 export function boardPoint(
   svg: SVGSVGElement,
   clientX: number,
@@ -119,8 +126,17 @@ export function boardPoint(
     clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom;
   if (!matrix || !inside) return null;
   const point = new DOMPoint(clientX, clientY).matrixTransform(matrix);
+  const back = -boardTurn(svg) * TURN;
 
-  return { x: point.x, y: point.y };
+  return {
+    x: point.x * Math.cos(back) - point.y * Math.sin(back),
+    y: point.x * Math.sin(back) + point.y * Math.cos(back),
+  };
+}
+
+// How far a board is turned clockwise, in steps of 30 degrees.
+export function boardTurn(svg: SVGSVGElement): number {
+  return Number(svg.dataset.turn ?? 0);
 }
 
 // Colour used for a terrain type, shared with the legend.
@@ -166,7 +182,7 @@ export function hexTitle(hex: Hex): string {
       : "") +
     (hex.skull ? " Skull: your turn may not end here." : "") +
     (hex.arrow !== undefined
-      ? ` Current: a piece that stops here is carried one space ${ARROWS[hex.arrow]}.`
+      ? " Current: a piece that stops here is carried one space the way the arrow points."
       : "");
   if (hex.terrain === "swamp")
     return `Swamp: one card or token of exactly power ${hex.cost}, any symbol.${extras}`;
@@ -192,6 +208,9 @@ export function pointCell(point: { x: number; y: number }): Axial {
 
 // Renders the board into the given svg element. Call again after every state change.
 export function renderBoard(svg: SVGSVGElement, view: BoardView): void {
+  const steps = view.turn ? turnFor(svg, view) : 0;
+  const at = placer(steps);
+  const corners = cornersAt(steps);
   const parts: string[] = [];
   const reach: string[] = [];
   const labels: string[] = [];
@@ -199,8 +218,8 @@ export function renderBoard(svg: SVGSVGElement, view: BoardView): void {
   const finish: Hex[] = [];
 
   for (const [cell, hex] of Object.entries(view.map.hexes)) {
-    const { x, y } = toPixel(hex.q, hex.r, SIZE);
-    const points = hexPoints(x, y);
+    const { x, y } = at(hex);
+    const points = hexPoints(x, y, corners);
     const target = view.highlights.has(cell);
     const shade = view.layer ? view.layer[cell] : undefined;
     const faint = view.faint?.has(cell) ? ` opacity="0.25"` : "";
@@ -220,17 +239,20 @@ export function renderBoard(svg: SVGSVGElement, view: BoardView): void {
         `<polygon points="${points}" fill="${LAYER_TINT}" fill-opacity="${(0.9 * shade.strength).toFixed(2)}" pointer-events="none"/>`,
       );
     labels.push(
-      view.layer ? layerLabel(x, y, shade?.text ?? "") : hexMarks(hex, view.caves[cell], faint),
+      view.layer
+        ? layerLabel(x, y, shade?.text ?? "")
+        : hexMarks(hex, view.caves[cell], faint, at(hex), steps),
     );
   }
   // A dark line around every terrain piece, so the pieces read as the tiles they are.
   for (const tile of tiles)
-    if (tile) parts.push(outline({ hexes: tile, color: "#000", width: 3.5 }));
-  if (finish.length > 0) parts.push(outline({ hexes: finish, color: "#e8c34a", width: 2.5 }));
+    if (tile) parts.push(outline({ hexes: tile, color: "#000", width: 3.5 }, at, corners));
+  if (finish.length > 0)
+    parts.push(outline({ hexes: finish, color: "#e8c34a", width: 2.5 }, at, corners));
   parts.push(...reach);
   if (view.route && view.route.length > 1) {
     const line = view.route.map((cell) => {
-      const { x, y } = toPixel(view.map.hexes[cell].q, view.map.hexes[cell].r, SIZE);
+      const { x, y } = at(view.map.hexes[cell]);
 
       return `${x.toFixed(1)},${y.toFixed(1)}`;
     });
@@ -248,8 +270,8 @@ export function renderBoard(svg: SVGSVGElement, view: BoardView): void {
     let sumY = 0;
     const lines: string[] = [];
     for (const [from, to] of spot.edges) {
-      const a = toPixel(view.map.hexes[from].q, view.map.hexes[from].r, SIZE);
-      const b = toPixel(view.map.hexes[to].q, view.map.hexes[to].r, SIZE);
+      const a = at(view.map.hexes[from]);
+      const b = at(view.map.hexes[to]);
       const midX = (a.x + b.x) / 2;
       const midY = (a.y + b.y) / 2;
       const length = Math.hypot(b.x - a.x, b.y - a.y);
@@ -272,15 +294,13 @@ export function renderBoard(svg: SVGSVGElement, view: BoardView): void {
   });
 
   for (const [cell, text] of Object.entries(view.treasures ?? {})) {
-    const hex = view.map.hexes[cell];
-    const { x, y } = toPixel(hex.q, hex.r, SIZE);
+    const { x, y } = at(view.map.hexes[cell]);
     parts.push(
       `<rect data-cell="${cell}" x="${x - 7}" y="${y - 7}" width="14" height="14" rx="2" fill="#000" stroke="#ffd54a" stroke-width="2.5" class="cursor-pointer"><title>Treasure: ${text}. Nobody may enter this space. Lift it from a space next to it.</title></rect>`,
     );
   }
   for (const dragon of view.dragons ?? []) {
-    const hex = view.map.hexes[dragon.cell];
-    const { x, y } = toPixel(hex.q, hex.r, SIZE);
+    const { x, y } = at(view.map.hexes[dragon.cell]);
     const points = `${x},${y - 11} ${x + 10},${y + 8} ${x - 10},${y + 8}`;
     parts.push(`<circle cx="${x}" cy="${y}" r="13" fill="#000" pointer-events="none" />`);
     parts.push(
@@ -288,22 +308,21 @@ export function renderBoard(svg: SVGSVGElement, view: BoardView): void {
     );
   }
 
-  for (const line of view.outlines ?? []) parts.push(outline(line));
+  for (const line of view.outlines ?? []) parts.push(outline(line, at, corners));
   for (const ghost of view.ghosts ?? []) {
     for (const hex of ghost.hexes) {
-      const { x, y } = toPixel(hex.q, hex.r, SIZE);
+      const { x, y } = at(hex);
       parts.push(
-        `<polygon points="${hexPoints(x, y)}" fill="${terrainFill(hex.terrain)}" fill-opacity="0.8" stroke="#000" stroke-width="1" pointer-events="none"/>`,
-        hexMarks(hex, undefined, ""),
+        `<polygon points="${hexPoints(x, y, corners)}" fill="${terrainFill(hex.terrain)}" fill-opacity="0.8" stroke="#000" stroke-width="1" pointer-events="none"/>`,
+        hexMarks(hex, undefined, "", at(hex), steps),
       );
     }
-    parts.push(outline({ hexes: ghost.hexes, color: ghost.color, width: 3 }));
+    parts.push(outline({ hexes: ghost.hexes, color: ghost.color, width: 3 }, at, corners));
   }
 
   const stacked: Record<string, number> = {};
   for (const piece of view.pieces) {
-    const hex = view.map.hexes[piece.cell];
-    const { x, y } = toPixel(hex.q, hex.r, SIZE);
+    const { x, y } = at(view.map.hexes[piece.cell]);
     const offset = (stacked[piece.cell] = (stacked[piece.cell] ?? -1) + 1) * 6;
     parts.push(
       `<circle data-cell="${piece.cell}" cx="${x + offset}" cy="${y - offset}" r="9" fill="${piece.color}" stroke="${piece.active ? "#fff" : "#000"}" stroke-width="${piece.active ? 3 : 1.5}"${piece.pick ? ` class="cursor-pointer"` : ""}><title>${piece.label}</title></circle>`,
@@ -312,7 +331,8 @@ export function renderBoard(svg: SVGSVGElement, view: BoardView): void {
 
   svg.innerHTML = parts.join("");
   handlers.set(svg, view);
-  svg.dataset.map = `${view.map.def.id}:${bounds(view.map, view.room)}`;
+  svg.dataset.turn = String(steps);
+  svg.dataset.map = `${view.map.def.id}:${view.steady ? steps : bounds(view.map, view.room, steps)}`;
   const last = kept.get(viewKey(svg));
   if (last) svg.setAttribute("viewBox", last);
   else fit(svg, view);
@@ -320,13 +340,14 @@ export function renderBoard(svg: SVGSVGElement, view: BoardView): void {
 }
 
 // The box that shows the whole map with `room` empty spaces around it, as a viewBox value.
-function bounds(map: GameMap, room: number = 0): string {
+function bounds(map: GameMap, room: number = 0, steps: number = 0): string {
+  const at = placer(steps);
   let minX = Infinity;
   let minY = Infinity;
   let maxX = -Infinity;
   let maxY = -Infinity;
   for (const hex of Object.values(map.hexes)) {
-    const { x, y } = toPixel(hex.q, hex.r, SIZE);
+    const { x, y } = at(hex);
     minX = Math.min(minX, x);
     minY = Math.min(minY, y);
     maxX = Math.max(maxX, x);
@@ -337,8 +358,17 @@ function bounds(map: GameMap, room: number = 0): string {
   return `${minX - pad} ${minY - pad} ${maxX - minX + pad * 2} ${maxY - minY + pad * 2}`;
 }
 
+// The corners of a space around its centre, on a board turned by `steps`.
+function cornersAt(steps: number): number[][] {
+  return [0, 1, 2, 3, 4, 5].map((corner) => {
+    const angle = (Math.PI / 180) * (60 * corner - 30) + steps * TURN;
+
+    return [SIZE * Math.cos(angle), SIZE * Math.sin(angle)];
+  });
+}
+
 function fit(svg: SVGSVGElement, view: BoardView): void {
-  svg.setAttribute("viewBox", bounds(view.map, view.room));
+  svg.setAttribute("viewBox", bounds(view.map, view.room, boardTurn(svg)));
   keep(svg);
 }
 
@@ -357,8 +387,14 @@ function hexLabel(hex: Hex, caveTokens: number | undefined): string {
 }
 
 // What is drawn on a space besides its colour: its label, the peaks of a mountain and the arrow of a current.
-function hexMarks(hex: Hex, caveTokens: number | undefined, faint: string): string {
-  const { x, y } = toPixel(hex.q, hex.r, SIZE);
+function hexMarks(
+  hex: Hex,
+  caveTokens: number | undefined,
+  faint: string,
+  spot: { x: number; y: number },
+  steps: number,
+): string {
+  const { x, y } = spot;
   const label = hexLabel(hex, caveTokens);
   const current = hex.arrow !== undefined;
   const text = label
@@ -369,15 +405,15 @@ function hexMarks(hex: Hex, caveTokens: number | undefined, faint: string): stri
       ? `<path d="${PEAKS}" transform="translate(${x} ${y})" class="peaks"${faint} pointer-events="none"/>`
       : "";
   const arrow = current
-    ? `<path d="${CURRENT}" transform="translate(${x} ${y + (label ? 8 : 0)}) rotate(${(hex.arrow as number) * 60})" class="current"${faint} pointer-events="none"/>`
+    ? `<path d="${CURRENT}" transform="translate(${x} ${y + (label ? 8 : 0)}) rotate(${(hex.arrow as number) * 60 + steps * 30})" class="current"${faint} pointer-events="none"/>`
     : "";
 
   return text + peaks + arrow;
 }
 
 // The corners of the space centred on a board position, as the points of a polygon.
-function hexPoints(x: number, y: number): string {
-  return CORNERS.map(([dx, dy]) => `${(x + dx).toFixed(1)},${(y + dy).toFixed(1)}`).join(" ");
+function hexPoints(x: number, y: number, corners: number[][]): string {
+  return corners.map(([dx, dy]) => `${(x + dx).toFixed(1)},${(y + dy).toFixed(1)}`).join(" ");
 }
 
 // Remembers the pan and zoom of a board so the next redraw of the same map keeps it.
@@ -396,15 +432,19 @@ function layerLabel(x: number, y: number, text: string): string {
 }
 
 // A line along every side of a group of spaces that no other space of the group shares.
-function outline(line: BoardOutline): string {
+function outline(
+  line: BoardOutline,
+  at: (hex: Axial) => { x: number; y: number },
+  corners: number[][],
+): string {
   const own = new Set(line.hexes.map((hex) => key(hex.q, hex.r)));
   const sides: string[] = [];
   for (const hex of line.hexes) {
-    const { x, y } = toPixel(hex.q, hex.r, SIZE);
+    const { x, y } = at(hex);
     DIRS.forEach(([dq, dr], side) => {
       if (own.has(key(hex.q + dq, hex.r + dr))) return;
-      const [fromX, fromY] = CORNERS[side];
-      const [toX, toY] = CORNERS[(side + 1) % CORNERS.length];
+      const [fromX, fromY] = corners[side];
+      const [toX, toY] = corners[(side + 1) % corners.length];
       sides.push(
         `M${(x + fromX).toFixed(1)},${(y + fromY).toFixed(1)}L${(x + toX).toFixed(1)},${(y + toY).toFixed(1)}`,
       );
@@ -412,6 +452,65 @@ function outline(line: BoardOutline): string {
   }
 
   return `<path d="${sides.join("")}" fill="none" stroke="${line.color}" stroke-width="${line.width}" stroke-linecap="round" pointer-events="none"/>`;
+}
+
+// Where a space lies on a board turned by `steps`.
+function placer(steps: number): (hex: Axial) => { x: number; y: number } {
+  const cos = Math.cos(steps * TURN);
+  const sin = Math.sin(steps * TURN);
+
+  return (hex) => {
+    const { x, y } = toPixel(hex.q, hex.r, SIZE);
+
+    return { x: x * cos - y * sin, y: x * sin + y * cos };
+  };
+}
+
+// Fits the whole map again. A turned board first works out its turn again, for a window that changed shape.
+function refit(svg: SVGSVGElement, view: BoardView): void {
+  if (view.turn) {
+    turned.delete(turnKey(svg, view));
+    renderBoard(svg, view);
+  }
+  fit(svg, view);
+}
+
+// The turn that shows a map largest on its board, in steps of TURN. The map stays as printed unless another turn
+// is clearly better, and of two equal turns the one with the start on the left wins. Kept per board and map, so
+// the map does not turn under the player. A board that is not on screen yet gets no turn.
+function turnFor(svg: SVGSVGElement, view: BoardView): number {
+  const name = turnKey(svg, view);
+  const known = turned.get(name);
+  if (known !== undefined) return known;
+  if (svg.clientWidth === 0 || svg.clientHeight === 0) return 0;
+  const hexes = Object.values(view.map.hexes);
+  let best = 0;
+  let bestScore = 0;
+  for (let steps = 0; steps < TURNS; steps += view.steady ? 2 : 1) {
+    const [, , width, height] = bounds(view.map, view.room, steps).split(" ").map(Number);
+    const at = placer(steps);
+    const middle = (group: Hex[]): number =>
+      group.reduce((sum, hex) => sum + at(hex).x, 0) / Math.max(1, group.length);
+    const starts = hexes.filter((hex) => hex.start !== undefined);
+    const ends = hexes.filter((hex) => hex.finish);
+    const forward = middle(starts) < middle(ends) ? 1.01 : 1;
+    const scale = Math.min(svg.clientWidth / width, svg.clientHeight / height) * forward;
+    const score = steps === 0 ? scale * TURN_GAIN : scale;
+    if (score > bestScore) {
+      best = steps;
+      bestScore = score;
+    }
+  }
+  turned.set(name, best);
+
+  return best;
+}
+
+// The name a board's turn is kept under. A steady board keeps its turn while the map changes shape.
+function turnKey(svg: SVGSVGElement, view: BoardView): string {
+  const shape = view.steady ? "" : Object.keys(view.map.hexes).length;
+
+  return `${svg.id}|${view.map.def.id}|${shape}`;
 }
 
 // The name a board's pan and zoom are kept under: its element and the map it shows.
@@ -427,7 +526,7 @@ function wire(svg: SVGSVGElement): void {
   svg.parentElement?.addEventListener("click", (event) => {
     const how = (event.target as Element).closest("[data-zoom]")?.getAttribute("data-zoom");
     const view = handlers.get(svg);
-    if (how === "fit" && view) fit(svg, view);
+    if (how === "fit" && view) refit(svg, view);
     else if (how) zoom(svg, how === "in" ? ZOOM_IN : 1 / ZOOM_IN, 0.5, 0.5);
   });
 
@@ -447,9 +546,10 @@ function wire(svg: SVGSVGElement): void {
 
   svg.addEventListener("dblclick", () => {
     const view = handlers.get(svg);
-    if (view) fit(svg, view);
+    if (view) refit(svg, view);
   });
   svg.addEventListener("pointerdown", (event) => {
+    drag = null;
     if (event.button === 0 && handlers.get(svg)?.onPress?.(event)) return;
     drag = { x: event.clientX, y: event.clientY, moved: false };
   });
@@ -492,7 +592,7 @@ function wire(svg: SVGSVGElement): void {
 function zoom(svg: SVGSVGElement, by: number, fx: number, fy: number): void {
   const box = svg.viewBox.baseVal;
   const view = handlers.get(svg);
-  const whole = view ? Number(bounds(view.map).split(" ")[2]) : box.width;
+  const whole = view ? Number(bounds(view.map, 0, boardTurn(svg)).split(" ")[2]) : box.width;
   const width = Math.max(whole * ZOOM_CLOSEST, Math.min(whole * ZOOM_FARTHEST, box.width * by));
   const factor = width / box.width;
   box.x += box.width * (1 - factor) * fx;
