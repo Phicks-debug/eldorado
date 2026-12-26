@@ -44,6 +44,8 @@ const SPEEDS = [
   { value: "350", label: "Normal" },
   { value: "900", label: "Slow" },
 ];
+// The readings a new game starts with: the engine's own, except that moving after buying is allowed.
+const PLAY_RULINGS: Rulings = { ...DEFAULT_RULINGS, moveAfterBuy: true };
 // Points where printings or sources of the rules differ. Each can be switched per game.
 const READINGS: { key: keyof Rulings; label: string }[] = [
   { key: "moveAfterBuy", label: "Movement cards may be played after buying" },
@@ -112,7 +114,7 @@ export function openNewGame(mapId?: string): void {
     valleysUp: false,
   });
   (document.querySelector("#rulings") as HTMLElement).innerHTML = READINGS.map((reading) =>
-    checkbox(`rule-${reading.key}`, esc(reading.label), isOn(DEFAULT_RULINGS, reading.key)),
+    checkbox(`rule-${reading.key}`, esc(reading.label), isOn(PLAY_RULINGS, reading.key)),
   ).join("");
   (form.elements.namedItem("seed") as HTMLInputElement).value = String(
     1 + Math.floor(Math.random() * SEEDS),
@@ -166,6 +168,7 @@ async function boot(): Promise<void> {
     const data = new FormData(form);
     const map = pickedMap(form);
     if (!map) return;
+    showTab("play");
     startGame({
       map: map,
       seats: readSeats(form).map((seat) => (seat === "human" ? null : seat)),
@@ -173,7 +176,6 @@ async function boot(): Promise<void> {
       rulings: readRulings(data),
       seed: readNumber(form, "seed", 1, MAX_SEED, 1),
     });
-    showTab("play");
   });
 
   (document.querySelector("#settings-form") as HTMLElement).addEventListener("change", () => {
@@ -233,8 +235,8 @@ async function onSaved(event: Event): Promise<void> {
   const id = target.dataset.value as string;
   if (target.dataset.do === "open") {
     savedGames.close();
-    await openGame(id);
     showTab("play");
+    await openGame(id);
 
     return;
   }

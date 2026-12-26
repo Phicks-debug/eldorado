@@ -26,10 +26,11 @@ Open http://localhost:4177 (`PORT=5000 bun run start` picks another port). Games
 
 ## How to play
 
-- **Play tab**: select a card, then click a highlighted space. "All actions" lists every legal action when the click flow does not cover one; point at a line and its spaces light up.
-- **Controls**: Undo (also Ctrl+Z) works until something hidden is revealed. Restart replays the game with the same or a new shuffle. Pause bots stops a bot game. Help lists the controls.
+- **Play tab**: the map fills the screen, turned to fit, over a dock with your hand, the turn buttons and the market. Select a card, then click a highlighted space. Each hand card says what it can do now. Log opens the players, the last round and the log. "All actions" lists every legal action when the click flow does not cover one; point at a line and its spaces light up.
+- **Controls**: Undo (also Ctrl+Z) takes back up to 60 actions, the end of your turn included. You may move after buying unless you switch that off in the New game dialog. Restart replays the game with the same or a new shuffle. Pause bots stops a bot game. Help lists the controls.
 - **Seeds**: every new game gets its own shuffle seed. To replay one, set it under "Rulebook readings and seed" in the New game dialog.
-- **Maps tab**: each Generate click moves to the next seed, and the status line names the seed, so typing it back gives the same map. The generator skips a map with a passage one space wide, as no printed map has one.
+- **Map editor**: the Maps tab shows the map over a tray of pieces. Every map can be changed, the official ones too: drag any piece on the map to move it, or drag a new one up from the tray. A terrain piece goes anywhere it covers no other piece. While you drag, the map, the route and the balance on the line over the board show the result. Click a piece to select it. R turns, F flips, Delete removes, the arrow keys move a terrain piece one space, Ctrl+Z takes a change back. Why opens the full report. An official map is saved as a copy.
+- **Maps tab**: each Generate click moves to the next seed, and the bar under the board names the seed, so typing it back gives the same map. The generator skips a map with a passage one space wide, as no printed map has one.
 
 ## Expansions
 
