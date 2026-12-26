@@ -172,7 +172,7 @@ describe("a valid map that no fair game fits on", () => {
 
     expect(checkMap(map)).toEqual([]);
     expect(playProblems(map)).toEqual([
-      "Start spaces 1, 2, 3 cannot reach El Dorado without crossing a start space.",
+      "Start spaces 1, 2, 3 cannot win without crossing a start space.",
     ]);
   });
 
@@ -188,6 +188,29 @@ describe("a valid map that no fair game fits on", () => {
     expect(checkMap(map)).toEqual([]);
     expect(playProblems(map)).toEqual([
       "No piece can reach the yellow shrine, so El Dorado never opens.",
+    ]);
+  });
+
+  test("a shrine on the far side of the start row shuts every start space in", () => {
+    const map: MapDef = {
+      ...START,
+      placements: [
+        ...START.placements,
+        { tile: "C", q: -7, r: 0, rot: 0 },
+        { tile: "G", q: -4, r: 7, rot: 0 },
+      ],
+      end: { side: "jungle", q: -7, r: -3, rot: 0 },
+      overlays: [
+        { tile: "shrine_yellow", q: -7, r: 8, rot: 5 },
+        { tile: "shrine_green", q: -10, r: 0, rot: 5 },
+        { tile: "shrine_blue", q: -9, r: 2, rot: 0 },
+        { tile: "shrine_purple_face_1", q: -7, r: -2, rot: 5 },
+      ],
+    };
+
+    expect(checkMap(map)).toEqual([]);
+    expect(playProblems(map)).toEqual([
+      "Start spaces 1, 2, 3, 4 cannot win without crossing a start space.",
     ]);
   });
 
