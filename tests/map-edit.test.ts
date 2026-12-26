@@ -3,7 +3,17 @@ import { describe, expect, test } from "bun:test";
 import { DIRS, key } from "../src/engine/hex.ts";
 import { buildMap, checkMap, placeHexes } from "../src/engine/map.ts";
 import type { MapDef } from "../src/engine/map.ts";
-import { END, flip, putPiece, remove, spotsFor, thingHexes, turn } from "../src/ui/edit.ts";
+import {
+  END,
+  TAVERN,
+  flip,
+  putPiece,
+  putSpot,
+  remove,
+  spotsFor,
+  thingHexes,
+  turn,
+} from "../src/ui/edit.ts";
 import type { Turned } from "../src/ui/edit.ts";
 
 // How far around the start tile `spotAgainst` looks for a place.
@@ -130,6 +140,18 @@ describe("turning, flipping and removing", () => {
     expect(edit.map?.placements.map((placement) => placement.tile)).not.toContain(host);
     expect(edit.note).toBe("El Dorado moved to a free corner.");
     expect(() => buildMap(edit.map as MapDef)).not.toThrow();
+  });
+});
+
+describe("the hero tavern", () => {
+  test("it goes to the first large tile after the start when a move changes which one that is", () => {
+    const both = add(add(start(), "C", "B"), "G", "B");
+    const map = putSpot(both, TAVERN, spotsFor(both, TAVERN)[0]).map as MapDef;
+    const host = ["C", "G"].find((tile) => touches(map, TAVERN, tile)) as string;
+    const edit = putPiece(map, host, { q: 40, r: 0, rot: 0 }, false);
+
+    expect(edit.note).toBe("The hero tavern moved to a free spot.");
+    expect(touches(edit.map as MapDef, TAVERN, host)).toBe(false);
   });
 });
 

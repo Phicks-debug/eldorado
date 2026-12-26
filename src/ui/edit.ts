@@ -415,8 +415,8 @@ function settle(map: MapDef, tile: string | null, jump: boolean): Edit {
     map.end = { ...spot, side: map.end.side };
     notes.push(jump ? "El Dorado moved onto it." : "El Dorado moved to a free corner.");
   }
-  notes.push(...tidy(map));
   order(map);
+  notes.push(...tidy(map));
 
   return checked(map, notes);
 }
