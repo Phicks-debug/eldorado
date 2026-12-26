@@ -445,6 +445,44 @@ export function overlayOptions(def: MapDef, tile: string, index: number): Placem
   return out.sort((a, b) => a.q - b.q || a.r - b.r || a.rot - b.rot);
 }
 
+// What keeps a valid map from a fair game under the printed rules, as sentences: no room for the hero tavern, a
+// shrine no piece can reach, start spaces that cannot win. The map editor shows them and still saves the map.
+export function playProblems(def: MapDef): string[] {
+  const map = buildMap(def);
+  const problems: string[] = [];
+  const tavern = def.tavern !== undefined || tavernOptions(def.placements, def.end).length > 0;
+  if (map.sets.includes("heroes") && !tavern)
+    problems.push("No game can start: the hero tavern has no room at the second terrain tile.");
+  const regions: Set<string>[] = [];
+  const exits = map.starts.map((start) =>
+    map.adjacent[start]
+      .filter((cell) => !["mountain", "start"].includes(map.hexes[cell].terrain))
+      .map((cell) => {
+        const region = regions.find((known) => known.has(cell)) ?? reach(map, cell);
+        if (!regions.includes(region)) regions.push(region);
+
+        return region;
+      }),
+  );
+  const holds = (region: Set<string>, colour: string): boolean =>
+    [...region].some((cell) => map.hexes[cell].shrine === colour);
+  const wins = (region: Set<string>): boolean =>
+    map.finish.some((cell) => region.has(cell)) &&
+    map.shrines.every((colour) => holds(region, colour));
+  const closed = map.shrines.filter((colour) => !regions.some((region) => holds(region, colour)));
+  const stuck = map.starts.filter((_, at) => !exits[at].some(wins));
+  if (closed.length > 0)
+    problems.push(
+      `No piece can reach the ${closed.join(", ")} shrine${closed.length > 1 ? "s" : ""}, so El Dorado never opens.`,
+    );
+  else if (stuck.length > 0)
+    problems.push(
+      `Start space${stuck.length > 1 ? "s" : ""} ${stuck.map((cell) => map.hexes[cell].start).join(", ")} cannot win without crossing a start space.`,
+    );
+
+  return problems;
+}
+
 // True when the gap between the best and the worst seat's win rate over `games` bot games is within the seat check.
 export function seatsEven(spread: number, games: number): boolean {
   return spread <= seatLimit(games) + ROUNDING;
@@ -706,6 +744,23 @@ function randomChain(
   }
 
   return finished(options, placements, random, attempt);
+}
+
+// The spaces a piece can walk to from the space `from`: through tunnels, never over mountains or start spaces.
+function reach(map: GameMap, from: string): Set<string> {
+  const seen = new Set<string>([from]);
+  const queue = [from];
+  while (queue.length > 0) {
+    const cell = queue.pop() as string;
+    for (const next of [...map.adjacent[cell], ...(map.tunnels[cell] ?? [])]) {
+      const terrain = map.hexes[next].terrain;
+      if (seen.has(next) || terrain === "mountain" || terrain === "start") continue;
+      seen.add(next);
+      queue.push(next);
+    }
+  }
+
+  return seen;
 }
 
 // True when two maps lay the same pieces in the same places.

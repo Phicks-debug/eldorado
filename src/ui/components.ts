@@ -195,8 +195,9 @@ export function dot(color: string): string {
 // Fits the module switches to the picked map. Heroes & Hexes is fixed on a map built with its tiles, off on a map
 // with no room for its tavern, and always plays with caves. Dragons, Treasures and Mysteries are off on a map with
 // too few terrain tiles for their dragons, tokens and valley tiles (H 3.1, D 4.1, D 4.2, D 4.3). A fixed switch keeps the player's own setting
-// in `data-own` and gets it back when another map frees it.
-export function fitModules(scope: ParentNode, def: MapDef | undefined): void {
+// in `data-own` and gets it back when another map frees it. Returns false when no game can be set up on the map: it
+// is built with Heroes & Hexes tiles and has no room for their tavern.
+export function fitModules(scope: ParentNode, def: MapDef | undefined): boolean {
   const box = (name: keyof Modules): HTMLInputElement =>
     scope.querySelector(`[name="${name}"]`) as HTMLInputElement;
   const fix = (name: keyof Modules, fixed: boolean, checked: boolean): void => {
@@ -223,15 +224,23 @@ export function fitModules(scope: ParentNode, def: MapDef | undefined): void {
   fix("mysteries", tiles === 0, false);
   fix("valleysUp", tiles === 0, false);
   const notes = [
-    tavern ? "" : "Heroes & Hexes needs room for the hero tavern against the second terrain tile.",
+    tavern
+      ? ""
+      : printed
+        ? "No game can start on this map: it has Heroes & Hexes tiles and no room for the hero tavern against the second terrain tile. Move a piece under Maps to make room."
+        : "Heroes & Hexes needs room for the hero tavern against the second terrain tile.",
     tiles < needed
       ? `Dragons needs ${needed} terrain tiles besides the start. This map has ${tiles}.`
       : "",
     tiles === 0 ? "Treasures and Mysteries need a terrain tile besides the start." : "",
   ];
-  (scope.querySelector(".module-note") as HTMLElement).textContent = notes
-    .filter((note) => note !== "")
-    .join(" ");
+  const ready = tavern || !printed;
+  const line = scope.querySelector(".module-note") as HTMLElement;
+  line.textContent = notes.filter((note) => note !== "").join(" ");
+  line.classList.toggle("note", ready);
+  line.classList.toggle("warn", !ready);
+
+  return ready;
 }
 
 // A control with its label in front. Both are HTML.

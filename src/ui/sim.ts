@@ -2,6 +2,7 @@
 import { STRATEGIES } from "../bot/bot.ts";
 import { CARDS } from "../engine/cards.ts";
 import { MAX_SEED, plural } from "../engine/game.ts";
+import { buildMap } from "../engine/map.ts";
 import { gameMap } from "../mapgen/generate.ts";
 import type { BatchSummary } from "../sim/run.ts";
 import { call, esc } from "./api.ts";
@@ -157,10 +158,10 @@ function render(): void {
       `<div data-scroll="result">${shown ? renderResult(shown) : `<p class="note">No results yet.</p>`}</div></div>`,
   );
 
-  fitModules(root, store.picked ?? undefined);
+  const ready = fitModules(root, store.picked ?? undefined);
   if (store.picked) {
     // The tavern shows whenever Heroes & Hexes is ticked, so a run does not change the map under a zoomed board.
-    const map = gameMap(store.picked, readModules(root).heroes);
+    const map = ready ? gameMap(store.picked, readModules(root).heroes) : buildMap(store.picked);
     renderBoard(root.querySelector("#sim-board") as SVGSVGElement, {
       map: map,
       pieces: [],
