@@ -44,6 +44,8 @@ const SPEEDS = [
   { value: "350", label: "Normal" },
   { value: "900", label: "Slow" },
 ];
+// The readings a new game starts with: the engine's own, except that moving after buying is allowed.
+const PLAY_RULINGS: Rulings = { ...DEFAULT_RULINGS, moveAfterBuy: true };
 // Points where printings or sources of the rules differ. Each can be switched per game.
 const READINGS: { key: keyof Rulings; label: string }[] = [
   { key: "moveAfterBuy", label: "Movement cards may be played after buying" },
@@ -112,7 +114,7 @@ export function openNewGame(mapId?: string): void {
     valleysUp: false,
   });
   (document.querySelector("#rulings") as HTMLElement).innerHTML = READINGS.map((reading) =>
-    checkbox(`rule-${reading.key}`, esc(reading.label), isOn(DEFAULT_RULINGS, reading.key)),
+    checkbox(`rule-${reading.key}`, esc(reading.label), isOn(PLAY_RULINGS, reading.key)),
   ).join("");
   (form.elements.namedItem("seed") as HTMLInputElement).value = String(
     1 + Math.floor(Math.random() * SEEDS),

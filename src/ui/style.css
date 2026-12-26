@@ -208,10 +208,64 @@ button:disabled {
 
 .hex-label {
   fill: #fff;
-  fill-opacity: 0.9;
+  font-size: 13px;
+  font-weight: 700;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: rgb(0 0 0 / 0.55);
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+}
+
+.hex-label.layer {
   font-size: 11px;
   font-weight: 600;
-  text-anchor: middle;
+}
+
+.board .reach {
+  fill: #fff;
+  fill-opacity: 0.28;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.board .peaks,
+.board .current {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.board .peaks {
+  stroke: #6f645c;
+}
+
+.board .current {
+  stroke: #fff;
+}
+
+.editbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 5px 8px;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.editbar [role="status"] {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.editbar button {
+  padding: 2px 8px;
 }
 
 .blockade line {
@@ -713,6 +767,11 @@ summary {
   min-height: 0;
 }
 
+/* The map editor gives the map more of the width. */
+.split.editor {
+  grid-template-columns: 300px 1fr 400px;
+}
+
 .split > * {
   min-height: 0;
   overflow-y: auto;
@@ -815,7 +874,8 @@ ul.notes {
 
 /* Below this width the middle column of Maps and Simulate is too narrow for its toolbar and zoom buttons. */
 @media (max-width: 1240px) {
-  .split {
+  .split,
+  .split.editor {
     grid-template-columns: 1fr;
     height: auto;
   }
@@ -906,7 +966,7 @@ ul.notes {
 
 .palette {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 4px;
 }
 
@@ -924,9 +984,13 @@ ul.notes {
   opacity: 0.3;
 }
 
+.palette button.on {
+  border-color: var(--fg);
+}
+
 .palette svg {
-  width: 44px;
-  height: 38px;
+  width: 60px;
+  height: 52px;
 }
 
 .cursor-grab {

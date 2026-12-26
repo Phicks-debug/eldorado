@@ -39,7 +39,6 @@ import type { Modules } from "./components.ts";
 import { renderDeck } from "./deck.ts";
 import { openNewGame } from "./main.ts";
 import { saveSettings, settings } from "./settings.ts";
-import { hiddenKey } from "./undo.ts";
 
 // Card and token names as the log writes them, mapped to their id. A card wins over a token of the same name.
 const NAMED: Record<string, string> = Object.fromEntries(
@@ -265,17 +264,14 @@ export function undoMove(): void {
   scheduleBot();
 }
 
-// Applies an action of the human player. The state before it is kept for Undo unless the action showed the
-// player something that was hidden, or ended the turn.
+// Applies an action of the human player. The state before it is kept for Undo.
 function act(action: Action): void {
   const game = play.game as State;
   const before = saveState(game);
-  const hidden = hiddenKey(game);
   try {
     applyAction(game, action);
     play.message = "";
-    if (action.t === "end" || game.over || hiddenKey(game) !== hidden) play.undo = [];
-    else play.undo = [...play.undo, before].slice(-UNDO_LIMIT);
+    play.undo = [...play.undo, before].slice(-UNDO_LIMIT);
   } catch (error) {
     play.game = loadState(before);
     play.message = error instanceof Error ? error.message : String(error);
@@ -544,7 +540,10 @@ function onClick(event: Event): void {
   } else if (what === "again") return restartGame(true);
   else if (what === "new") return openNewGame(game.map.def.id);
   else if (what === "undo") return undoMove();
-  else if (what === "pause") {
+  else if (what === "allow-move") {
+    game.config.rulings.moveAfterBuy = true;
+    persist();
+  } else if (what === "pause") {
     play.paused = !play.paused;
     scheduleBot();
   } else if (what === "copy") play.copy = play.copy === value ? null : value;
@@ -649,7 +648,7 @@ function onHex(cell: string): void {
       : legal.length > 0
         ? "Select the card or cards that pay for this space, then click it."
         : game.turn.bought && !game.config.rulings.moveAfterBuy
-          ? "You bought a card this turn, so you cannot move again. The rulebook has you move first, then buy."
+          ? "This game stops movement after a buy. Click Allow moving to lift that."
           : `You cannot move there right now. That space: ${hexTitle(game.map.hexes[cell])}`;
     render();
   }
@@ -1156,8 +1155,7 @@ function renderPrompt(game: State, seat: number, mine: boolean, legal: Action[])
     button("Undo", {
       act: "undo",
       disabled: play.undo.length === 0,
-      title:
-        "Take back your last action (Ctrl+Z). Stops where a card was drawn or a cave token was taken.",
+      title: "Take back your last action (Ctrl+Z). It also takes back the end of your turn.",
     }) +
     button("Deck", {
       act: "deck",
@@ -1217,7 +1215,6 @@ function scheduleBot(): void {
     const before = saveState(game);
     try {
       applyAction(game, chooseAction(game, bot, STRATEGIES[bot]));
-      play.undo = [];
     } catch (error) {
       play.game = loadState(before);
       play.paused = true;
@@ -1309,7 +1306,7 @@ function turnControls(game: State, seat: number, legal: Action[]): Controls {
   const buttons = controls.buttons;
   const moveOver = game.turn.bought && !game.config.rulings.moveAfterBuy;
   let hint = moveOver
-    ? "You bought a card, so moving is over for this turn. Action cards still work. End your turn when you are done."
+    ? "You bought a card, and this game stops movement after a buy. Action cards still work."
     : `Select a card, then click a highlighted space.${game.turn.bought ? "" : " Click a market card to buy."}`;
 
   const pending = game.turn.pending[0];
@@ -1382,6 +1379,13 @@ function turnControls(game: State, seat: number, legal: Action[]): Controls {
     buttons.push(button("Cancel", { act: "buy-cancel" }));
   } else {
     hint = selectedHint(game, legal, [...cards, ...tokens]) ?? hint;
+    if (moveOver)
+      buttons.push(
+        button("Allow moving", {
+          act: "allow-move",
+          title: "Lets you move after buying for the rest of this game",
+        }),
+      );
     for (const action of legal) {
       if (action.t !== "play") continue;
       const needs = (action.cards ?? []).slice().sort().join();

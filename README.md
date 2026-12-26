@@ -27,8 +27,9 @@ Open http://localhost:4177 (`PORT=5000 bun run start` picks another port). Games
 ## How to play
 
 - **Play tab**: select a card, then click a highlighted space. "All actions" lists every legal action when the click flow does not cover one; point at a line and its spaces light up.
-- **Controls**: Undo (also Ctrl+Z) works until something hidden is revealed. Restart replays the game with the same or a new shuffle. Pause bots stops a bot game. Help lists the controls.
+- **Controls**: Undo (also Ctrl+Z) takes back up to 60 actions, the end of your turn included. You may move after buying unless you switch that off in the New game dialog. Restart replays the game with the same or a new shuffle. Pause bots stops a bot game. Help lists the controls.
 - **Seeds**: every new game gets its own shuffle seed. To replay one, set it under "Rulebook readings and seed" in the New game dialog.
+- **Map editor**: on the Maps tab, open Pieces and drag a piece onto the map, or click it and then click the map. A terrain piece goes anywhere against another piece. Click a piece on the map to select it, drag it to move it. R turns, F flips, Delete removes, the arrow keys move a terrain piece one space, Ctrl+Z takes a change back.
 - **Maps tab**: each Generate click moves to the next seed, and the status line names the seed, so typing it back gives the same map. The generator skips a map with a passage one space wide, as no printed map has one.
 
 ## Expansions
