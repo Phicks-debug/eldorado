@@ -7,7 +7,7 @@ import { PIECES, buildMap, checkMap, placeHexes } from "../engine/map.ts";
 import type { GameMap, Hex, MapDef } from "../engine/map.ts";
 import { analyzeMap } from "../mapgen/analyze.ts";
 import type { MapAnalysis, MapLayers } from "../mapgen/analyze.ts";
-import { SEAT_BOTS, SEAT_GAMES, seatsEven } from "../mapgen/generate.ts";
+import { SEAT_BOTS, SEAT_GAMES, playProblems, seatsEven } from "../mapgen/generate.ts";
 import type { BatchSummary } from "../sim/run.ts";
 import type { GeneratedMap, Style } from "../mapgen/generate.ts";
 import { call, esc } from "./api.ts";
@@ -580,7 +580,8 @@ function renderReport(map: MapDef, analysis: MapAnalysis): string {
 }
 
 // The line over the board: the name of the map, its pieces, its balance with one small bar per part, and what to
-// do with it. `before` is the analysis of the map as it is while a carried piece shows a change.
+// do with it. What is wrong with the map takes the place of the bars. `before` is the analysis of the map as it
+// is while a carried piece shows a change.
 function renderStrip(
   map: MapDef | null,
   analysis: MapAnalysis | null,
@@ -594,7 +595,8 @@ function renderStrip(
     ...(map.tavern ? [pieceName(TAVERN)] : []),
     ...(map.overlays ?? []).map((overlay) => pieceName(overlay.tile)),
   ].join(", ");
-  const problems = [...new Set([problem, ...checkMap(map)])].filter((text) => text !== "");
+  const invalid = [...new Set([problem, ...checkMap(map)])].filter((text) => text !== "");
+  const problems = invalid.length > 0 ? invalid : playProblems(map);
   const meters = (analysis?.parts ?? [])
     .map(
       (part) =>
@@ -603,7 +605,7 @@ function renderStrip(
     .join("");
   const was = before && analysis && before.score !== analysis.score ? before.score : null;
   const score = analysis
-    ? `<b>${hover(`Balance ${was === null ? "" : `<span class="was">${was}</span> `}${analysis.score}/100`, BALANCE_NOTE)}</b><span class="meters">${meters}</span>`
+    ? `<b>${hover(`Balance ${was === null ? "" : `<span class="was">${was}</span> `}${analysis.score}/100`, BALANCE_NOTE)}</b>${problems.length > 0 ? "" : `<span class="meters">${meters}</span>`}`
     : "";
   const verdict =
     problems.length > 0

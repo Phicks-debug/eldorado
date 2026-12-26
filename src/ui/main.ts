@@ -119,7 +119,7 @@ export function openNewGame(mapId?: string): void {
   (form.elements.namedItem("seed") as HTMLInputElement).value = String(
     1 + Math.floor(Math.random() * SEEDS),
   );
-  fitModules(form, pickedMap(form));
+  fitNewGame(form);
   newGame.returnValue = "";
   newGame.showModal();
 }
@@ -155,8 +155,7 @@ async function boot(): Promise<void> {
   document.addEventListener("keydown", onKey);
 
   newGame.addEventListener("change", () => {
-    const form = document.querySelector("#new-game-form") as HTMLFormElement;
-    fitModules(form, pickedMap(form));
+    fitNewGame(document.querySelector("#new-game-form") as HTMLFormElement);
   });
   // Cancel is a plain button, so Enter in a field starts the game.
   (document.querySelector("#new-game-cancel") as HTMLElement).addEventListener("click", () =>
@@ -167,7 +166,7 @@ async function boot(): Promise<void> {
     const form = document.querySelector("#new-game-form") as HTMLFormElement;
     const data = new FormData(form);
     const map = pickedMap(form);
-    if (!map) return;
+    if (!map || !fitModules(form, map)) return;
     showTab("play");
     startGame({
       map: map,
@@ -196,6 +195,13 @@ async function boot(): Promise<void> {
   const last = await call<{ id: string }[]>("GET", "/api/games").catch(() => []);
   const open = last.find((game) => game.id === settings.lastGame) ?? last[0];
   if (open) await openGame(open.id);
+}
+
+// Fits the new game dialog to its picked map. Start is off on a map no game can be set up on.
+function fitNewGame(form: HTMLFormElement): void {
+  const start = form.querySelector(`button[value="start"]`) as HTMLButtonElement;
+  start.disabled = !fitModules(form, pickedMap(form));
+  start.className = `${start.disabled ? "cursor-not-allowed" : "cursor-pointer"} primary`;
 }
 
 // True when a reading is switched on. Blockade 8 is a count: two demons is on, one is off.

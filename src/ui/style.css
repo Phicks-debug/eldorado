@@ -222,9 +222,9 @@ button:disabled {
   text-overflow: ellipsis;
 }
 
-/* What is wrong with a map gets most of the free room. */
+/* What is wrong with a map gets nearly all of the free room. */
 .strip > .warn.fill {
-  flex-grow: 3;
+  flex-grow: 20;
 }
 
 .strip input[type="text"] {

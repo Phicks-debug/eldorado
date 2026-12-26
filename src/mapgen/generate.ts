@@ -445,6 +445,31 @@ export function overlayOptions(def: MapDef, tile: string, index: number): Placem
   return out.sort((a, b) => a.q - b.q || a.r - b.r || a.rot - b.rot);
 }
 
+// What keeps a valid map from a fair game under the printed rules, as sentences: no room for the hero tavern, start
+// spaces with no way out, shrines no piece can stop on. The map editor shows them and still saves the map.
+export function playProblems(def: MapDef): string[] {
+  const map = buildMap(def);
+  const problems: string[] = [];
+  const tavern = def.tavern !== undefined || tavernOptions(def.placements, def.end).length > 0;
+  if (map.sets.includes("heroes") && !tavern)
+    problems.push("No game can start: the hero tavern has no room at the second terrain tile.");
+  const open = map.starts.map((start) => reach(map, start));
+  const stuck = map.starts.filter((_, at) => !map.finish.some((cell) => open[at].has(cell)));
+  if (stuck.length > 0)
+    problems.push(
+      `Start space${stuck.length > 1 ? "s" : ""} ${stuck.map((cell) => map.hexes[cell].start).join(", ")} cannot reach El Dorado without crossing a start space.`,
+    );
+  const closed = map.shrines.filter(
+    (colour) => !open.some((cells) => [...cells].some((cell) => map.hexes[cell].shrine === colour)),
+  );
+  if (closed.length > 0)
+    problems.push(
+      `No piece can reach the ${closed.join(", ")} shrine${closed.length > 1 ? "s" : ""}, so El Dorado never opens.`,
+    );
+
+  return problems;
+}
+
 // True when the gap between the best and the worst seat's win rate over `games` bot games is within the seat check.
 export function seatsEven(spread: number, games: number): boolean {
   return spread <= seatLimit(games) + ROUNDING;
@@ -706,6 +731,23 @@ function randomChain(
   }
 
   return finished(options, placements, random, attempt);
+}
+
+// The spaces a piece can walk to from the start space `from`: through tunnels, never over mountains or start spaces.
+function reach(map: GameMap, from: string): Set<string> {
+  const seen = new Set<string>([from]);
+  const queue = [from];
+  while (queue.length > 0) {
+    const cell = queue.pop() as string;
+    for (const next of [...map.adjacent[cell], ...(map.tunnels[cell] ?? [])]) {
+      const terrain = map.hexes[next].terrain;
+      if (seen.has(next) || terrain === "mountain" || terrain === "start") continue;
+      seen.add(next);
+      queue.push(next);
+    }
+  }
+
+  return seen;
 }
 
 // True when two maps lay the same pieces in the same places.

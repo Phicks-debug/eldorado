@@ -1,8 +1,11 @@
-// Tests of the map editor's changes to a map: free placement, moving, turning, flipping and removing.
+// Tests of the map editor's changes to a map: free placement, moving, turning, flipping and removing. And of what
+// the editor says about a valid map that no fair game fits on.
 import { describe, expect, test } from "bun:test";
 import { DIRS, key } from "../src/engine/hex.ts";
 import { buildMap, checkMap, placeHexes } from "../src/engine/map.ts";
 import type { MapDef } from "../src/engine/map.ts";
+import { OFFICIAL_MAPS } from "../src/engine/maps.ts";
+import { playProblems } from "../src/mapgen/generate.ts";
 import {
   END,
   TAVERN,
@@ -14,7 +17,7 @@ import {
   thingHexes,
   turn,
 } from "../src/ui/edit.ts";
-import type { Turned } from "../src/ui/edit.ts";
+import type { Spot, Turned } from "../src/ui/edit.ts";
 
 // How far around the start tile `spotAgainst` looks for a place.
 const REACH = 16;
@@ -152,6 +155,59 @@ describe("the hero tavern", () => {
 
     expect(edit.note).toBe("The hero tavern moved to a free spot.");
     expect(touches(edit.map as MapDef, TAVERN, host)).toBe(false);
+  });
+});
+
+describe("a valid map that no fair game fits on", () => {
+  test("the printed maps have no such problem", () => {
+    expect(OFFICIAL_MAPS.flatMap((def) => playProblems(def))).toEqual([]);
+  });
+
+  test("a route that leaves by one start space names the start spaces that are shut in", () => {
+    const map: MapDef = {
+      ...START,
+      placements: [...START.placements, { tile: "Q", q: -5, r: 7, rot: 1 }],
+      end: { side: "jungle", q: -6, r: 9, rot: 4 },
+    };
+
+    expect(checkMap(map)).toEqual([]);
+    expect(playProblems(map)).toEqual([
+      "Start spaces 1, 2, 3 cannot reach El Dorado without crossing a start space.",
+    ]);
+  });
+
+  test("a shrine on a piece away from the route is named", () => {
+    const apart = putPiece(add(start(), "C", "B"), "G", { q: 40, r: 0, rot: 0 }, false).map;
+    const shrines = ["shrine_yellow", "shrine_green", "shrine_blue", "shrine_purple_face_1"];
+    const map = shrines.reduce((made, shrine, at) => {
+      const spot = spotsFor(made, shrine).find((entry) => entry.hexes[0].q > 30 === (at === 0));
+
+      return putSpot(made, shrine, spot as Spot).map as MapDef;
+    }, apart as MapDef);
+
+    expect(checkMap(map)).toEqual([]);
+    expect(playProblems(map)).toEqual([
+      "No piece can reach the yellow shrine, so El Dorado never opens.",
+    ]);
+  });
+
+  test("Heroes & Hexes tiles with no room for their tavern stop every game", () => {
+    const map: MapDef = {
+      ...START,
+      placements: [
+        ...START.placements,
+        { tile: "G", q: -7, r: 4, rot: 1 },
+        { tile: "C", q: -4, r: -3, rot: 2 },
+        { tile: "U", q: 1, r: 10, rot: 1 },
+        { tile: "F", q: -14, r: 7, rot: 5 },
+      ],
+      end: { side: "water", q: -7, r: 7, rot: 3 },
+    };
+
+    expect(checkMap(map)).toEqual([]);
+    expect(playProblems(map)).toEqual([
+      "No game can start: the hero tavern has no room at the second terrain tile.",
+    ]);
   });
 });
 
